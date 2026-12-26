@@ -309,8 +309,7 @@ export function MainGamepad({ playerNumber }) {
           </StyledLoader>
 
           <ConnectInfo>
-            Connect gamepad via USB or Bluetooth (only USB on Linux) and press
-            any key
+            Connect gamepad via USB or Bluetooth and press any key
           </ConnectInfo>
 
           <StyledSVG>

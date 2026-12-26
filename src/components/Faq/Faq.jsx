@@ -58,6 +58,11 @@ const FaqWrapper = styled.section`
 
 const QUESTIONS = [
   {
+    question: "What are the most common controller faults?",
+    answer:
+      "In my repair work it is stick drift first. I also often see damaged USB ports, liquid damage and buttons that stop working.",
+  },
+  {
     question: "How do I know if my controller has stick drift?",
     answer:
       "Release both sticks and watch the axis values. If a value stays high, keeps changing, or your character moves without any input, that stick has a problem.",
@@ -73,14 +78,39 @@ const QUESTIONS = [
       "Calibration can correct the center position and range, for example after a stick replacement. It cannot repair a worn or dirty analog module.",
   },
   {
+    question: "Does contact cleaner fix stick drift?",
+    answer:
+      "It may help in single cases. I usually do not rely on it, because I prefer to do the job once, properly, and give a warranty on my repair.",
+  },
+  {
+    question: "Should I upgrade to Hall effect or TMR sticks?",
+    answer:
+      "Both are magnetic, so in theory they are resistant to drift. TMR is the newer and more precise technology, and it is the one I prefer. If you stay with classic potentiometer sticks, use original parts. I do not recommend cheap replacements.",
+  },
+  {
+    question: "Should I replace one stick or both?",
+    answer:
+      "With Hall effect or TMR, I recommend replacing both at once, so both sticks feel the same. Replacing only the faulty original stick makes sense if you want to save money.",
+  },
+  {
     question: "Why is my controller not detected?",
     answer:
-      "Press any button after connecting it, because the browser only shows a controller after input. If nothing happens, try another USB cable (some only charge), another port or another browser. On Linux use USB.",
+      "Press any button after connecting it, because the browser only shows a controller after input. If nothing happens, try another USB cable (some only charge), another port or another browser.",
   },
   {
     question: "Why does a button not respond?",
     answer:
       "The cause can be physical, such as a spilled drink, or electrical, such as a bad contact or a damaged button ribbon cable. Opening the controller shows whether cleaning is enough or a part has to be replaced.",
+  },
+  {
+    question: "Is it worth repairing a controller or should I buy a new one?",
+    answer:
+      "A new official PlayStation or Xbox controller, even the DualSense Edge, still has non-magnetic sticks. Fitting TMR sticks to your current one is an upgrade, not only a repair. The price depends on whether you do it yourself or use a repair shop. When several faults pile up, repair is usually not worth it.",
+  },
+  {
+    question: "How can I make my controller last longer?",
+    answer:
+      "Do not throw it, press the buttons gently and play with clean hands. Some controllers reach me extremely dirty, and that dirt gets inside the buttons. I am a keen gamepad player and have never had one of my own break. Take care of it and it will take care of you.",
   },
   {
     question: "Which controllers can I calibrate here?",
