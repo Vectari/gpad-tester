@@ -158,8 +158,7 @@ export function MainPageInfo() {
         <h2>How to Test Your Controller</h2>
         <ol>
           <li>
-            Connect the controller with a USB cable or Bluetooth (on Linux use
-            USB).
+            Connect the controller with a USB cable or Bluetooth.
           </li>
           <li>Press any button so the browser can detect it.</li>
           <li>
