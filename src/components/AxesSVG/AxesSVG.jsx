@@ -1,58 +1,95 @@
 import { useEffect, useState } from "react";
 import styled from "styled-components";
 import { Theme } from "../../styles/Theme";
+import {
+  Card,
+  CardHeader,
+  SmallButton,
+} from "../MainGamepad/MainGamepad.styles";
 
-const AxesSVGWrapper = styled.div``;
+const MAX_POINTS = 300;
+const RADIUS = 75;
+const AXES_LABELS = ["Left X", "Left Y", "Right X", "Right Y"];
 
-const StyledButton = styled.button`
-  background-color: ${Theme.secondary};
-  border-radius: 1rem;
-  padding: 0.5rem;
-  margin-top: 0.5rem;
-  margin-left: -2rem;
-  border-style: none;
-  font-size: 1.3rem;
-  font-family: Roboto;
-  color: ${Theme.white};
-  border: 2px solid ${Theme.white};
+const Sticks = styled.div`
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
 
-  &:hover {
-    -webkit-box-shadow: 0px 0px 7px 0px rgba(66, 68, 90, 1);
-    -moz-box-shadow: 0px 0px 7px 0px rgba(66, 68, 90, 1);
-    box-shadow: 0px 0px 7px 0px rgba(66, 68, 90, 1);
-    background-color: ${Theme.white};
-    color: ${Theme.secondary};
-    border: 2px solid ${Theme.secondary};
+  svg {
+    width: 100%;
+    max-width: 148px;
+    height: auto;
   }
 `;
 
-export function AxesSVG({
-  leftX,
-  leftY,
-  l3Pressed,
-  rightX,
-  rightY,
-  r3Pressed,
-}) {
-  const maxPoints = 300;
+// Two columns: left stick values on the left, right stick values on the right
+const Values = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, auto);
+  grid-auto-flow: column;
+  gap: 4px 24px;
+  font-size: 0.85rem;
+  color: #5b616b;
 
+  div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  b {
+    font-size: 1.15rem;
+    font-variant-numeric: tabular-nums;
+  }
+`;
+
+// green: healthy, orange: warning, default: stick is moved
+const getColor = (value) => {
+  if (value <= 0.07) return Theme.connected;
+  if (value <= 0.15) return "#b45309";
+  return "#1c1f23";
+};
+
+function Stick({ name, x, y, pressed, path }) {
+  const d = path
+    .map(([px, py], i) => `${i === 0 ? "M" : "L"}${px},${py}`)
+    .join(" ");
+
+  return (
+    <svg viewBox="-80 -80 160 160" role="img" aria-label={name}>
+      <circle
+        r={RADIUS}
+        fill="#fafafa"
+        stroke="#80868f"
+        strokeWidth={pressed ? 5 : 1}
+      />
+      <path
+        d={`M${-RADIUS} 0H${RADIUS}M0 ${-RADIUS}V${RADIUS}`}
+        stroke="#d0d4da"
+      />
+      {/* path for circularity test */}
+      <path d={d} fill="none" stroke="rgb(253, 165, 33)" strokeWidth="2" />
+      <line x1="0" y1="0" x2={x * RADIUS} y2={y * RADIUS} stroke="black" />
+      <circle cx={x * RADIUS} cy={y * RADIUS} r="5" fill="black" />
+    </svg>
+  );
+}
+
+export function AxesSVG({ axes, l3Pressed, r3Pressed }) {
+  const [leftX = 0, leftY = 0, rightX = 0, rightY = 0] = axes;
   const [leftPath, setLeftPath] = useState([]);
   const [rightPath, setRightPath] = useState([]);
 
   useEffect(() => {
-    setLeftPath((prev) => {
-      const updated = [...prev, [leftX * 78.5, leftY * 78.5]];
-      return updated.length > maxPoints ? updated.slice(-maxPoints) : updated;
-    });
-
-    setRightPath((prev) => {
-      const updated = [...prev, [rightX * 78.5, rightY * 78.5]];
-      return updated.length > maxPoints ? updated.slice(-maxPoints) : updated;
-    });
+    setLeftPath((prev) =>
+      [...prev, [leftX * RADIUS, leftY * RADIUS]].slice(-MAX_POINTS),
+    );
+    setRightPath((prev) =>
+      [...prev, [rightX * RADIUS, rightY * RADIUS]].slice(-MAX_POINTS),
+    );
   }, [leftX, leftY, rightX, rightY]);
-
-  const renderPath = (points) =>
-    points.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x},${y}`).join(" ");
 
   const clearPaths = () => {
     setLeftPath([]);
@@ -61,94 +98,49 @@ export function AxesSVG({
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === "p" || e.key === "P") {
-        clearPaths();
-      }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key.toLowerCase() === "p") clearPaths();
     };
 
     window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
   return (
-    <AxesSVGWrapper>
-      <svg height="157" width="335">
-        {/* Left stick */}
-        <g
-          className="circle"
-          transform="translate(78.5 78.5) scale(0.95, 0.95)"
-        >
-          <circle
-            cx="0"
-            cy="0"
-            r="78.5"
-            fill="none"
-            stroke="grey"
-            strokeWidth={l3Pressed ? "4" : "1"}
-          />
-          <line x1="0" y1="-78.5" x2="0" y2="78.5" stroke="grey" />
-          <line x1="-78.5" y1="0" x2="78.5" y2="0" stroke="grey" />
+    <Card>
+      <CardHeader>
+        <h2>Analog sticks</h2>
+        <SmallButton onClick={clearPaths}>Clear paths (P)</SmallButton>
+      </CardHeader>
 
-          {/* path for circularity test */}
-          <path
-            d={renderPath(leftPath)}
-            fill="none"
-            stroke="rgb(253, 165, 33)"
-            strokeWidth="2"
-          />
+      <Sticks>
+        <Stick
+          name="Left stick"
+          x={leftX}
+          y={leftY}
+          pressed={l3Pressed}
+          path={leftPath}
+        />
+        <Stick
+          name="Right stick"
+          x={rightX}
+          y={rightY}
+          pressed={r3Pressed}
+          path={rightPath}
+        />
+      </Sticks>
 
-          <line
-            x1="0"
-            y1="0"
-            x2={leftX * 78.5}
-            y2={leftY * 78.5}
-            stroke="black"
-          />
-          <circle cx={leftX * 78.5} cy={leftY * 78.5} r="4" fill="black" />
-        </g>
-
-        {/* Right stick */}
-        <g
-          className="circle"
-          transform="translate(258.5 78.5) scale(0.95, 0.95)"
-        >
-          <circle
-            cx="0"
-            cy="0"
-            r="78.5"
-            fill="none"
-            stroke="grey"
-            strokeWidth={r3Pressed ? "4" : "1"}
-          />
-          <line x1="0" y1="-78.5" x2="0" y2="78.5" stroke="grey" />
-          <line x1="-78.5" y1="0" x2="78.5" y2="0" stroke="grey" />
-
-          <path
-            d={renderPath(rightPath)}
-            fill="none"
-            stroke="rgb(253, 165, 33)"
-            strokeWidth="2"
-          />
-
-          <line
-            x1="0"
-            y1="0"
-            x2={rightX * 78.5}
-            y2={rightY * 78.5}
-            stroke="black"
-          />
-          <circle cx={rightX * 78.5} cy={rightY * 78.5} r="4" fill="black" />
-        </g>
-      </svg>
-
-      {/* Clear Button */}
-      <div style={{ textAlign: "center", marginTop: "10px" }}>
-        <StyledButton onClick={clearPaths}>
-          Clear Paths History (p)
-        </StyledButton>
-      </div>
-    </AxesSVGWrapper>
+      <Values>
+        {axes.map((axis, i) => {
+          const value = Math.abs(axis).toFixed(3);
+          return (
+            <div key={i}>
+              {AXES_LABELS[i] || `Axis ${i}`}
+              <b style={{ color: getColor(Number(value)) }}>{value}</b>
+            </div>
+          );
+        })}
+      </Values>
+    </Card>
   );
 }

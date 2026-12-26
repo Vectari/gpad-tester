@@ -3,39 +3,46 @@ import { NavLink, Outlet, useLocation } from "react-router-dom";
 import styled from "styled-components";
 import { Theme } from "../../styles/Theme";
 
-const StyledUl = styled.ul`
-  display: grid;
-  grid-template-columns: repeat(4, auto);
+const TabsBar = styled.div`
+  width: 100%;
+  display: flex;
   justify-content: center;
-  border-radius: 0 0 0.5rem 0.5rem;
-  font-size: 1.1rem;
-  background-color: ${Theme.interface};
+  padding: 12px 16px 0;
+  background-color: #f3f4f6;
+`;
 
-  @media (max-width: 765px) {
-    grid-template-columns: repeat(2, auto);
-  }
+const StyledUl = styled.ul`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  max-width: 1280px;
 
   a {
-    display: block;
-    width: 11rem;
-    height: 100%;
-    padding: 1rem;
-    color: ${Theme.logo};
-    border-top: 3px solid ${Theme.interface};
-    transition: all 0.2s ease-in-out;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    font-size: 0.9rem;
+    color: #1c1f23;
+    background-color: ${Theme.white};
+    border: 1px solid #d7dae0;
+    border-radius: 10px;
   }
 
   a.active {
-    border-top-color: ${Theme.primary};
+    color: ${Theme.white};
+    background-color: ${Theme.interface};
+    border-color: ${Theme.interface};
   }
 `;
 
-const StyledConnected = styled.p`
-  color: ${Theme.connected};
-`;
-
-const StyledNotFound = styled.p`
-  color: ${Theme.disconnected};
+const StatusDot = styled.span`
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: ${(props) =>
+    props.$connected ? Theme.connected : Theme.disconnected};
 `;
 
 const PLAYERS = [
@@ -64,24 +71,27 @@ export function Main() {
 
   return (
     <>
-      <StyledUl>
-        {PLAYERS.map(({ number, path }, i) => (
-          <li key={number}>
-            <NavLink
-              to={path}
-              className={pathname === path ? "active" : ""}
-              end
-            >
-              Gamepad #{number}
-              {connected[i] ? (
-                <StyledConnected>Connected</StyledConnected>
-              ) : (
-                <StyledNotFound>Not found</StyledNotFound>
-              )}
-            </NavLink>
-          </li>
-        ))}
-      </StyledUl>
+      <TabsBar>
+        <StyledUl>
+          {PLAYERS.map(({ number, path }, i) => {
+            const status = connected[i] ? "Connected" : "Not found";
+            return (
+              <li key={number}>
+                <NavLink
+                  to={path}
+                  className={pathname === path ? "active" : ""}
+                  title={status}
+                  aria-label={`Gamepad #${number}: ${status}`}
+                  end
+                >
+                  <StatusDot $connected={connected[i]} />
+                  Gamepad #{number}
+                </NavLink>
+              </li>
+            );
+          })}
+        </StyledUl>
+      </TabsBar>
       <Outlet />
     </>
   );

@@ -1,35 +1,284 @@
 import styled from "styled-components";
 import { Theme } from "../../styles/Theme";
 
+export const TesterSection = styled.section`
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 16px 16px;
+  margin-bottom: 2rem;
+  background-color: #f3f4f6;
+  color: #1c1f23;
+`;
+
+export const GamepadId = styled.p`
+  width: 100%;
+  max-width: 1280px;
+  margin-bottom: 8px;
+  font-size: 0.85rem;
+  color: #5b616b;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+`;
+
+export const TesterGrid = styled.div`
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr) 300px;
+  grid-template-areas: "left pad right";
+  gap: 14px;
+  width: 100%;
+  max-width: 1280px;
+
+  @media (max-width: 1100px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "pad pad"
+      "left right";
+  }
+
+  @media (max-width: 765px) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "pad"
+      "left";
+  }
+`;
+
+export const Column = styled.div`
+  grid-area: ${(props) => props.$area};
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  @media (max-width: 765px) {
+    display: ${(props) => (props.$hideOnMobile ? "none" : "flex")};
+  }
+`;
+
+export const Card = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-grow: ${(props) => (props.$grow ? 1 : 0)};
+  padding: 14px 16px;
+  background-color: ${Theme.white};
+  border: 1px solid #e1e4e8;
+  border-radius: 14px;
+
+  h2 {
+    font-size: 1rem;
+  }
+`;
+
+export const CardHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+`;
+
+export const SmallButton = styled.button`
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 6px 10px;
+  background-color: ${Theme.white};
+  color: #1c1f23;
+  border: 1px solid #c9ced6;
+  border-radius: 8px;
+
+  &:hover {
+    background-color: #eceef1;
+  }
+`;
+
+export const PrimaryButton = styled.button`
+  font: inherit;
+  font-weight: 500;
+  height: 42px;
+  background-color: ${Theme.interface};
+  color: ${Theme.white};
+  border: 1px solid ${Theme.interface};
+  border-radius: 10px;
+
+  &:hover {
+    background-color: #454545;
+  }
+`;
+
+export const PadCard = styled(Card)`
+  grid-area: pad;
+  align-items: center;
+  justify-content: space-between;
+`;
+
+export const PadGraphic = styled.div`
+  width: 100%;
+  display: flex;
+  justify-content: center;
+
+  /* The graphic grows and shrinks with the height of the window */
+  svg {
+    width: 100%;
+    height: clamp(300px, calc(100vh - 330px), 440px);
+  }
+
+  @media (max-width: 765px) {
+    svg {
+      height: auto;
+      max-height: 360px;
+    }
+  }
+`;
+
+export const ButtonsGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+
+  @media (max-width: 765px) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+`;
+
+export const ButtonTile = styled.div.attrs((props) => ({
+  // Inline style, because the value changes many times per second
+  style: {
+    backgroundColor: `rgba(44, 44, 44, ${props.$value})`,
+    color: props.$value > 0.4 ? Theme.white : "#1c1f23",
+  },
+}))`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  border: 1px solid #c9ced6;
+  border-radius: 8px;
+  overflow: hidden;
+
+  b {
+    font-size: 0.9rem;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  small {
+    font-size: 0.65rem;
+    opacity: 0.75;
+  }
+`;
+
+export const TriggerRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+
+  span {
+    width: 26px;
+  }
+
+  > div {
+    flex-grow: 1;
+    height: 14px;
+    background-color: #eceef1;
+    border-radius: 7px;
+    overflow: hidden;
+  }
+
+  > div > div {
+    height: 100%;
+    background-color: ${Theme.interface};
+  }
+
+  b {
+    width: 2.4rem;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+`;
+
+export const HistoryBox = styled.div`
+  position: relative;
+  flex: 1 1 0;
+  min-height: 90px;
+`;
+
+// Absolute position keeps a long history from stretching the whole tester
+export const HistoryList = styled.ul`
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 6px;
+`;
+
+export const HistoryItem = styled.li`
+  min-width: 2rem;
+  padding: 4px 9px;
+  font-size: 0.85rem;
+  text-align: center;
+  background-color: #eceef1;
+  border-radius: 8px;
+`;
+
+export const CheckboxLabel = styled.label`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+`;
+
+export const Hint = styled.p`
+  font-size: 0.75rem;
+  color: #5b616b;
+`;
+
 export const MobileInfo = styled.p`
   text-align: center;
-  margin: 1rem;
+  margin: 0.5rem 1rem 1rem;
   color: ${Theme.disconnected};
-  font-size: 1.3rem;
+  font-size: 1.1rem;
   font-weight: bold;
 
   &::before {
     content: "The mobile version is limited. For a full test, use the desktop.";
   }
+
   @media (min-width: 769px) {
     display: none;
   }
 `;
 
-export const StyledLoader = styled.div`
-  margin: 3rem auto 1rem auto;
-  color: ${Theme.black};
-  box-sizing: border-box;
+export const LoaderBox = styled.div`
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 1280px;
+  padding: 3rem 1rem;
+  text-align: center;
+  background-color: ${Theme.white};
+  border: 1px solid #e1e4e8;
+  border-radius: 14px;
+`;
+
+export const StyledLoader = styled.div`
   position: relative;
   width: 80px;
   height: 80px;
+  color: ${Theme.black};
 
   div {
-    box-sizing: border-box;
     position: absolute;
     border: 4px solid currentColor;
-    opacity: 1;
     border-radius: 50%;
     animation: lds-ripple 1s cubic-bezier(0, 0.2, 0.8, 1) infinite;
   }
@@ -39,13 +288,7 @@ export const StyledLoader = styled.div`
   }
 
   @keyframes lds-ripple {
-    0% {
-      top: 36px;
-      left: 36px;
-      width: 8px;
-      height: 8px;
-      opacity: 0;
-    }
+    0%,
     4.9% {
       top: 36px;
       left: 36px;
@@ -68,272 +311,32 @@ export const StyledLoader = styled.div`
       opacity: 0;
     }
   }
-
-  @media (max-width: 765px) {
-    margin: 2rem auto;
-    width: 60px;
-    height: 60px;
-    top: -30px;
-  }
 `;
 
 export const ConnectInfo = styled.p`
-  font-size: 1.6rem;
+  font-size: 1.5rem;
   font-weight: bold;
-
-  color: transparent;
-  position: relative;
 
   &::after {
     content: "Connect gamepad via Bluetooth and press any key";
-    color: black;
-    position: absolute;
-    left: 0;
-    top: 0;
   }
 
   @media (min-width: 769px) {
-    color: inherit;
-
     &::after {
-      content: none;
+      content: "Connect gamepad via USB or Bluetooth and press any key";
     }
   }
 `;
 
-export const StyledLoaderTextWrapper = styled.span`
-  border: 3px solid ${Theme.secondary};
-  border-radius: 1rem;
-  margin-top: 2rem;
-  width: 1150px;
-  justify-items: center;
-
-  @media (max-width: 765px) {
-    width: 90%;
-    font-size: 0.9rem;
-    padding: 5%;
-    text-align: center;
-  }
-`;
-
-export const StyledSVG = styled.div`
-  margin: 20px 0 400px 0;
-  scale: 1.2;
+export const ConnectionIcons = styled.div`
+  display: flex;
+  gap: 20px;
 
   img {
-    padding: 0 10px;
-  }
-
-  @media (max-width: 765px) {
-    /* scale: 1;
-    margin-bottom: 200px; */
-    display: none;
-  }
-`;
-
-export const StyledContener = styled.div`
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  margin-top: 1rem;
-  justify-items: center;
-  width: 1150px;
-  padding: 2rem 0 1rem 3rem;
-  border: 3px solid ${Theme.secondary};
-  border-radius: 1rem;
-  margin-left: 1rem;
-  margin-right: 1rem;
-
-  p {
-    font-size: 1.2rem;
-    margin-bottom: 1rem;
-    color: ${Theme.white};
-    background-color: ${Theme.interface};
-    padding: 0.5rem;
-    border-radius: 1rem;
-  }
-
-  span {
-    font-weight: 700;
-  }
-
-  @media (max-width: 765px) {
-    grid-template-columns: 1fr;
-    width: 99%;
-    padding: 0.5rem;
-    margin-left: auto;
-    margin-right: auto;
-
-    p {
-      font-size: 1rem;
-    }
-  }
-`;
-
-export const StyledGamepadSVGAxesAVGWrapper = styled.div`
-  display: grid;
-  grid-template-columns: repeat(1, 1fr);
-  background-color: ${Theme.white};
-  border-radius: 1rem;
-  padding: 3rem;
-
-  @media (max-width: 765px) {
-    padding: 0;
-  }
-`;
-
-export const AxesAndButtonsWrapper = styled.div`
-  @media (max-width: 765px) {
-    max-width: 90%;
-  }
-`;
-
-export const AxesWrapper = styled.div`
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.3rem;
-  margin: 0 auto -3rem;
-  justify-items: center;
-  background-color: ${Theme.white};
-  border-radius: 1rem;
-  padding: 1.5rem;
-
-  @media (max-width: 765px) {
-    grid-template-columns: 1fr;
-    margin-top: -1rem;
-  }
-`;
-
-export const ButtonsWrapper = styled.div`
-  display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  gap: 1rem;
-  margin-top: 1rem;
-  background-color: ${Theme.white};
-  border-radius: 1rem;
-  padding: 2rem;
-
-  @media (max-width: 765px) {
-    grid-template-columns: repeat(5, 1fr);
-  }
-`;
-
-export const StyledButtons = styled.div`
-  background-color: ${(props) =>
-    props ? `rgba(0,0,0,${props.value})` : `white`};
-  color: ${(props) => (props.value > 0.4 ? `white` : `rgba(0,0,0)`)};
-  padding: 0.5rem;
-  border-radius: 10px;
-  width: 55px;
-  border: 1px solid ${Theme.secondary};
-
-  @media (max-width: 765px) {
-    width: 45px;
-    font-size: 0.75rem;
-  }
-`;
-
-export const HistoryList = styled.ul`
-  display: flex;
-  overflow-x: scroll;
-  list-style-type: none;
-  height: 3rem;
-  max-width: 550px;
-  margin: 1rem auto;
-  background-color: ${Theme.white};
-  border-radius: 1rem;
-
-  @media (max-width: 765px) {
-    max-width: 400px;
-  }
-`;
-
-export const HistoryWrapper = styled.div`
-  h3 {
-    color: ${Theme.white};
-    background-color: ${Theme.interface};
-    border-radius: 1rem;
-    padding: 1rem;
-    margin-top: -1rem;
-  }
-
-  button {
-    background-color: ${Theme.secondary};
-    border-radius: 1rem;
-    padding: 0.5rem;
-    margin-top: 0.5rem;
-    border-style: none;
-    font-size: 2rem;
-    color: ${Theme.white};
-    border: 2px solid ${Theme.white};
-
-    &:hover {
-      box-shadow: 0px 0px 7px 0px rgba(66, 68, 90, 1);
-      background-color: ${Theme.white};
-      color: ${Theme.secondary};
-      border: 2px solid ${Theme.secondary};
-    }
-
-    &:first-child {
-      background-color: ${Theme.white};
-      padding: 0 1.6rem;
-      margin-left: 2rem;
-      border: 2px solid ${Theme.secondary};
-      color: ${Theme.secondary};
-
-      &:hover {
-        background-color: ${Theme.secondary};
-        color: ${Theme.white};
-      }
-    }
-  }
-
-  ::-webkit-scrollbar {
-    margin-top: 1rem;
-    scrollbar-width: thin;
-  }
-
-  ::-webkit-scrollbar-thumb {
-    background: ${Theme.interface};
-    border-radius: 1rem;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    background: #555;
+    height: 60px;
   }
 
   @media (max-width: 765px) {
     display: none;
   }
-`;
-
-export const HistoryItem = styled.li`
-  min-width: 2rem;
-  font-size: 0.85rem;
-  margin: 0.2rem 0.6rem;
-  background-color: ${Theme.secondary};
-  color: ${Theme.white};
-  padding: 0.3rem;
-  border-radius: 1rem;
-`;
-
-export const StyledHistoryAndVibrationButtonsWrapper = styled.div`
-  display: flex;
-  justify-content: space-between;
-
-  @media (max-width: 765px) {
-    display: none;
-  }
-`;
-
-export const StyledVibrationLoopButtonWrapper = styled.div`
-  display: flex;
-  flex-direction: column;
-  background-color: ${Theme.white};
-  border-radius: 1rem;
-  padding: 0.5rem;
-`;
-
-export const StyledSmallInfo = styled.div`
-  font-size: 0.6rem;
-  margin-top: 0.3rem;
 `;

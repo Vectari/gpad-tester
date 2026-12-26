@@ -1,30 +1,37 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import styled from "styled-components";
 import { Theme } from "../../styles/Theme";
+import {
+  Card,
+  PrimaryButton,
+  SmallButton,
+  Hint,
+} from "../MainGamepad/MainGamepad.styles";
 
-const AudioRecorderWrapper = styled.div`
-  h3 {
-    color: ${Theme.white};
-    background-color: ${Theme.interface};
-    border-radius: 1rem;
-    padding: 1rem;
-    margin-top: -1rem;
+const Recording = styled.p`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: ${Theme.disconnected};
 
-    span {
-      font-size: 0.8rem;
-    }
+  &::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: ${Theme.disconnected};
   }
 `;
 
-const StyledSmallInfo = styled.div`
-  font-size: 0.7rem;
-  margin-top: 0.3rem;
+const Actions = styled.div`
+  display: flex;
+  gap: 8px;
 `;
 
-const StyledRecorderConatiner = styled.div`
-  text-align: center;
-  padding: 1rem;
-  margin-bottom: 1rem;
+const Player = styled.audio`
+  width: 100%;
+  height: 36px;
 `;
 
 export function AudioRecorder() {
@@ -32,7 +39,6 @@ export function AudioRecorder() {
   const [audioURL, setAudioURL] = useState(null);
   const mediaRecorder = useRef(null);
   const chunks = useRef([]);
-  const intervalRef = useRef(null);
 
   const startRecording = async () => {
     try {
@@ -48,7 +54,8 @@ export function AudioRecorder() {
         const url = URL.createObjectURL(blob);
         setAudioURL(url);
         chunks.current = [];
-        clearInterval(intervalRef.current);
+        // Release the microphone after recording
+        stream.getTracks().forEach((track) => track.stop());
       };
 
       mediaRecorder.current.start();
@@ -59,8 +66,6 @@ export function AudioRecorder() {
           stopRecording();
         }
       }, 20000);
-
-      intervalRef.current = setInterval(() => {}, 200);
     } catch (error) {
       console.error("Error accessing microphone:", error);
     }
@@ -83,126 +88,36 @@ export function AudioRecorder() {
     }
   };
 
-  useEffect(() => {
-    return () => clearInterval(intervalRef.current);
-  }, []);
-
   return (
-    <AudioRecorderWrapper>
-      <h3>
-        Gamepad Microphone Tester
-        <StyledSmallInfo>If supported</StyledSmallInfo>
-      </h3>
+    <Card>
+      <h2>Microphone</h2>
 
-      <StyledRecorderConatiner>
-        {!recording && !audioURL && (
-          <button style={styles.button} onClick={startRecording}>
-            Start Recording
-          </button>
-        )}
+      {!recording && !audioURL && (
+        <PrimaryButton onClick={startRecording}>Record a sample</PrimaryButton>
+      )}
 
-        {recording && (
-          <div style={styles.recordingContainer}>
-            <div style={styles.recordingIndicator}>
-              <div style={styles.pulse}></div>
-              <span>Recording...</span>
-            </div>
-            <button
-              style={{
-                ...styles.button_stop,
-              }}
-              onClick={stopRecording}
-            >
-              Stop
-            </button>
-          </div>
-        )}
+      {recording && (
+        <>
+          <Recording>Recording...</Recording>
+          <PrimaryButton onClick={stopRecording}>Stop</PrimaryButton>
+        </>
+      )}
 
-        {audioURL && (
-          <div style={{ marginTop: 20 }}>
-            <audio controls src={audioURL} style={{ width: "100%" }} />
-            <div style={{ marginTop: 10 }}>
-              <button
-                style={{
-                  ...styles.button,
-                  backgroundColor: `${Theme.disconnected}`,
-                  marginLeft: 8,
-                }}
-                onClick={deleteRecording}
-              >
-                Delete
-              </button>
-              <button
-                style={{
-                  ...styles.button,
-                  backgroundColor: "#2196F3",
-                  marginLeft: 8,
-                }}
-                onClick={openInNewTab}
-              >
-                Open in New Tab
-              </button>
-              <StyledSmallInfo>
-                For audio playback, connect headphones to the gamepad. If you
-                don’t have headphones, open the audio in a new tab before
-                unplugging the gamepad.
-              </StyledSmallInfo>
-            </div>
-          </div>
-        )}
-      </StyledRecorderConatiner>
-    </AudioRecorderWrapper>
+      {audioURL && (
+        <>
+          <Player controls src={audioURL} />
+          <Actions>
+            <SmallButton onClick={deleteRecording}>Delete</SmallButton>
+            <SmallButton onClick={openInNewTab}>Open in new tab</SmallButton>
+          </Actions>
+          <Hint>
+            To listen, connect headphones to the gamepad. Without headphones,
+            open the audio in a new tab before unplugging the gamepad.
+          </Hint>
+        </>
+      )}
+
+      {!audioURL && <Hint>If your controller supports it</Hint>}
+    </Card>
   );
 }
-
-const styles = {
-  container: {},
-  button: {
-    backgroundColor: `${Theme.connected}`,
-    color: "white",
-    padding: "10px 20px",
-    fontSize: 16,
-    border: "none",
-    borderRadius: 8,
-    cursor: "pointer",
-  },
-  button_stop: {
-    backgroundColor: `${Theme.disconnected}`,
-    color: "white",
-    padding: "10px 20px",
-    fontSize: 16,
-    border: "none",
-    borderRadius: 8,
-    cursor: "pointer",
-  },
-  recordingContainer: {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-  },
-  recordingIndicator: {
-    display: "flex",
-    alignItems: "center",
-    gap: 10,
-    marginBottom: 10,
-    fontWeight: "bold",
-    color: `${Theme.disconnected}`,
-  },
-  pulse: {
-    width: 12,
-    height: 12,
-    borderRadius: "50%",
-    backgroundColor: `${Theme.disconnected}`,
-    animation: "pulse 1s infinite",
-  },
-};
-
-const styleSheet = document.createElement("style");
-styleSheet.innerHTML = `
-@keyframes pulse {
-  0% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.5); opacity: 0.5; }
-  100% { transform: scale(1); opacity: 1; }
-}
-`;
-document.head.appendChild(styleSheet);
