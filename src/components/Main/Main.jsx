@@ -18,6 +18,10 @@ const StyledUl = styled.ul`
   width: 100%;
   max-width: 1280px;
 
+  @media (max-width: 765px) {
+    justify-content: center;
+  }
+
   a {
     display: flex;
     align-items: center;

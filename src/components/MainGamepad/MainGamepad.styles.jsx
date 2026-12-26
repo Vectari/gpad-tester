@@ -12,10 +12,18 @@ export const TesterSection = styled.section`
   color: #1c1f23;
 `;
 
-export const GamepadId = styled.p`
+export const InfoBar = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 16px;
   width: 100%;
   max-width: 1280px;
   margin-bottom: 8px;
+`;
+
+export const GamepadId = styled.p`
+  flex: 1;
+  min-width: 0;
   font-size: 0.85rem;
   color: #5b616b;
   text-align: right;
@@ -332,7 +340,8 @@ export const ConnectionIcons = styled.div`
   display: flex;
   gap: 20px;
 
-  img {
+  svg {
+    width: auto;
     height: 60px;
   }
 

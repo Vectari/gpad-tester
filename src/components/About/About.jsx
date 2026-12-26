@@ -20,6 +20,21 @@ const StyledSendMail = styled.a`
   }
 `;
 
+const StyledCredits = styled.p`
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 0 16px;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  text-align: center;
+  color: ${Theme.secondary};
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+  }
+`;
+
 export function About() {
   return (
     <>
@@ -31,6 +46,25 @@ export function About() {
         Send an email
       </StyledSendMail>
       <p>gpadtester.info@gmail.com</p>
+      <br />
+      <StyledCredits>
+        Icons:{" "}
+        <a href="https://fontawesome.com" target="_blank" rel="noreferrer">
+          Font Awesome
+        </a>{" "}
+        (
+        <a
+          href="https://creativecommons.org/licenses/by/4.0/"
+          target="_blank"
+          rel="noreferrer"
+        >
+          CC BY 4.0
+        </a>
+        ), Grommet Icons and Remix Icon (Apache 2.0).
+        <br />
+        PlayStation and Xbox are trademarks of their respective owners.
+        GPadTester.com is not affiliated with Sony or Microsoft.
+      </StyledCredits>
       <br />
     </>
   );

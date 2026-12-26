@@ -23,6 +23,11 @@ const PAGES = {
     description:
       "Calibrate DualSense, DualSense Edge and DualShock 4 analog sticks in your browser. Set stick center and range. Windows with Chrome or Edge required.",
   },
+  "/ps-controller-test": {
+    title: "PS5 & PS4 Controller Test – Full Hardware Check Online",
+    description:
+      "Test DualSense, DualSense Edge and DualShock 4 in your browser: buttons, touchpad, gyro, adaptive triggers, vibration, lights, speaker and microphone.",
+  },
   "/guides": {
     title: "Controller and Console Repair Guides | GPadTester",
     description:

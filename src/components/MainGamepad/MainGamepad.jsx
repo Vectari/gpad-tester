@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import USB_SVG from "../../assets/usb.svg";
-import BT_SVG from "../../assets/bt.svg";
+import { FaBluetoothB, FaUsb } from "react-icons/fa";
 import { AxesSVG } from "../../components/AxesSVG/AxesSVG";
 import { XboxSVG } from "../../components/XboxSVG/XboxSVG";
 import { PS4SVG } from "../../components/PS4SVG/PS4SVG";
@@ -8,8 +7,10 @@ import { MainPageInfo } from "../MainPageInfo/MainPageInfo";
 import { AudioRecorder } from "../AudioRecorder/AudioRecorder";
 import { getButtonLabel, getGamepadType } from "./gamepadLabels";
 import { ButtonLabel } from "./ButtonLabel";
+import { FullTestPromo } from "../FullTest/FullTestPromo";
 import {
   TesterSection,
+  InfoBar,
   GamepadId,
   TesterGrid,
   Column,
@@ -43,6 +44,16 @@ const rumble = (playerNumber) => {
     duration: 1000,
     weakMagnitude: 1.0,
     strongMagnitude: 1.0,
+  });
+};
+
+// Impulse triggers (Xbox One and Series pads in Chrome and Edge)
+const rumbleTriggers = (playerNumber) => {
+  const gamepad = navigator.getGamepads()[playerNumber];
+  gamepad?.vibrationActuator?.playEffect("trigger-rumble", {
+    duration: 1000,
+    leftTrigger: 1.0,
+    rightTrigger: 1.0,
   });
 };
 
@@ -94,7 +105,16 @@ export function MainGamepad({ playerNumber }) {
       const signature = JSON.stringify([gpad.id, buttons, axes]);
       if (signature !== signatureRef.current) {
         signatureRef.current = signature;
-        setPad({ id: gpad.id, mapping: gpad.mapping, buttons, axes });
+        const triggerRumble = Boolean(
+          gpad.vibrationActuator?.effects?.includes("trigger-rumble"),
+        );
+        setPad({
+          id: gpad.id,
+          mapping: gpad.mapping,
+          buttons,
+          axes,
+          triggerRumble,
+        });
       }
     }, 16);
 
@@ -143,8 +163,8 @@ export function MainGamepad({ playerNumber }) {
             </StyledLoader>
             <ConnectInfo />
             <ConnectionIcons>
-              <img src={USB_SVG} alt="usb logo" />
-              <img src={BT_SVG} alt="bluetooth logo" />
+              <FaUsb role="img" aria-label="USB" />
+              <FaBluetoothB role="img" aria-label="Bluetooth" />
             </ConnectionIcons>
           </LoaderBox>
         </TesterSection>
@@ -168,7 +188,10 @@ export function MainGamepad({ playerNumber }) {
     <>
       <TesterSection>
         <MobileInfo />
-        <GamepadId title={pad.id}>{pad.id}</GamepadId>
+        <InfoBar>
+          {type === "playstation" ? <FullTestPromo /> : null}
+          <GamepadId title={pad.id}>{pad.id}</GamepadId>
+        </InfoBar>
 
         <TesterGrid>
           {/* ------------------------------- STICKS AND TRIGGERS */}
@@ -259,6 +282,11 @@ export function MainGamepad({ playerNumber }) {
               <PrimaryButton onClick={() => rumble(playerNumber)}>
                 Vibrate once
               </PrimaryButton>
+              {pad.triggerRumble ? (
+                <PrimaryButton onClick={() => rumbleTriggers(playerNumber)}>
+                  Trigger vibration
+                </PrimaryButton>
+              ) : null}
               <CheckboxLabel>
                 <input
                   type="checkbox"

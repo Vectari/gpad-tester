@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import styled from "styled-components";
 import { Theme } from "../../styles/Theme";
-import { FaHome, FaInfoCircle, FaTools } from "react-icons/fa";
+import { FaCheckCircle, FaHome, FaInfoCircle, FaTools } from "react-icons/fa";
 import { GrGamepad } from "react-icons/gr";
 import { RiCrosshair2Line } from "react-icons/ri";
 
@@ -106,6 +106,15 @@ export function Navbar() {
           >
             <RiCrosshair2Line />
             <SpanText>Calibration</SpanText>
+          </NavLink>
+
+          <NavLink
+            to="/ps-controller-test"
+            className={activeLink === "/ps-controller-test" ? "active" : ""}
+            aria-label="PlayStation Test"
+          >
+            <FaCheckCircle />
+            <SpanText>PS Test</SpanText>
           </NavLink>
 
           <NavLink

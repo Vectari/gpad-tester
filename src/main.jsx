@@ -11,6 +11,7 @@ import { PlayerThree } from "./views/PlayerThree/PlayerThree.jsx";
 import { PlayerFour } from "./views/PlayerFour/PlayerFour.jsx";
 import { About } from "./components/About/About.jsx";
 import { Calibration } from "./components/Calibration/Calibration.jsx";
+import { FullTest } from "./components/FullTest/FullTest.jsx";
 // import { ErrorPage } from "./components/ErrorPage/ErrorPage.jsx";
 
 const router = createBrowserRouter([
@@ -38,6 +39,10 @@ const router = createBrowserRouter([
           { path: "three", element: <PlayerThree /> },
           { path: "four", element: <PlayerFour /> },
         ],
+      },
+      {
+        path: "ps-controller-test",
+        element: <FullTest />,
       },
       {
         path: "calibration",

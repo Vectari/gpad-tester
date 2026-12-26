@@ -43,6 +43,11 @@ export function Calibration() {
             HALLA, TMR, original
           </a>
           <h1>Gamepad Analog Stick Calibration</h1>
+          <p>
+            <a href="/ps-controller-test">
+              Run the full PS5 and PS4 controller hardware test
+            </a>
+          </p>
           <article>
             <strong>Note:</strong> Calibration works{" "}
             <strong>only on Windows systems</strong> and in browsers that
