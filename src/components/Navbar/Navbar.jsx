@@ -87,9 +87,11 @@ export function Navbar() {
 
         <NavLinks>
           <NavLink
-            to="/main"
+            to="/"
             className={
-              activeLink === "/" || activeLink === "/main" ? "active" : ""
+              activeLink === "/" || activeLink.startsWith("/main")
+                ? "active"
+                : ""
             }
           >
             <FaHome />
