@@ -279,8 +279,13 @@ export function MainGamepad({ playerNumber }) {
           {axesLabels[i] || `Axes${i} `}→
           <span
             style={{
+              // green: healthy, orange: warning, default: stick is moved
               color:
-                renderedAxesValue <= 0.14 ? `${Theme.connected}` : "inherit",
+                renderedAxesValue <= 0.07
+                  ? Theme.connected
+                  : renderedAxesValue <= 0.15
+                    ? "rgb(204, 102, 0)"
+                    : "inherit",
             }}
           >
             {renderedAxesValue}
