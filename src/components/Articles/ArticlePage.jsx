@@ -105,9 +105,11 @@ export function ArticlePage() {
         </Body>
       </article>
 
-      <TestBox>
-        Check your controller in the free <Link to="/">online gamepad tester</Link>.
-      </TestBox>
+      {article.tester === false ? null : (
+        <TestBox>
+          Check your controller in the free <Link to="/">online gamepad tester</Link>.
+        </TestBox>
+      )}
 
       {related.length ? (
         <Group>
