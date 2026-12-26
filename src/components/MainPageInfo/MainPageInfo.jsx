@@ -6,6 +6,7 @@ import x_series_open from "../../media/x_series_open.webp";
 import ps5_full from "../../media/ps5_full.webp";
 import ps5_mb from "../../media/ps5_mb.webp";
 import { LatestArticles } from "../LatestArticles/LatestArticles";
+import { Faq } from "../Faq/Faq";
 
 export const StyledMainPageWrapper = styled.div`
   width: 90%;
@@ -157,7 +158,8 @@ export function MainPageInfo() {
         <h2>How to Test Your Controller</h2>
         <ol>
           <li>
-            Connect the controller with a USB cable or Bluetooth.
+            Connect the controller with a USB cable or Bluetooth (on Linux use
+            USB).
           </li>
           <li>Press any button so the browser can detect it.</li>
           <li>
@@ -279,6 +281,8 @@ export function MainPageInfo() {
         </ul>
       </Content>
 
+      <Faq />
+
       <StyledImgWrapper>
         <img
           src={x_series_full}
@@ -299,20 +303,20 @@ export function MainPageInfo() {
       </StyledImgWrapper>
       <StyledImgWrapper>
         <img
-        src={ps5_full}
-        width="450"
-        height="307"
-        loading="lazy"
-        decoding="async"
-        alt="PS5 DualSense controller test – front view"
+          src={ps5_full}
+          width="450"
+          height="307"
+          loading="lazy"
+          decoding="async"
+          alt="PS5 DualSense controller test – front view"
         />
         <img
-        src={ps5_mb}
-        width="450"
-        height="272"
-        loading="lazy"
-        decoding="async"
-        alt="PS5 DualSense controller inside – analog module"
+          src={ps5_mb}
+          width="450"
+          height="272"
+          loading="lazy"
+          decoding="async"
+          alt="PS5 DualSense controller inside – analog module"
         />
       </StyledImgWrapper>
 
