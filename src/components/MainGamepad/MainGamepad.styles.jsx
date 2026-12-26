@@ -10,6 +10,12 @@ export const TesterSection = styled.section`
   margin-bottom: 2rem;
   background-color: #f3f4f6;
   color: #1c1f23;
+
+  /* On phones the text below starts off screen, so it does not jump
+     when a gamepad connects (layout shift) */
+  @media (max-width: 765px) {
+    min-height: 100vh;
+  }
 `;
 
 export const InfoBar = styled.div`
@@ -290,6 +296,10 @@ export const LoaderBox = styled.div`
   background-color: ${Theme.white};
   border: 1px solid #e1e4e8;
   border-radius: 14px;
+
+  @media (max-width: 765px) {
+    flex-grow: 1;
+  }
 `;
 
 export const StyledLoader = styled.div`
