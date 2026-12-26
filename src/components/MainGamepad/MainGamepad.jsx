@@ -7,6 +7,7 @@ import { PS4SVG } from "../../components/PS4SVG/PS4SVG";
 import { MainPageInfo } from "../MainPageInfo/MainPageInfo";
 import { AudioRecorder } from "../AudioRecorder/AudioRecorder";
 import { getButtonLabel, getGamepadType } from "./gamepadLabels";
+import { ButtonLabel } from "./ButtonLabel";
 import {
   TesterSection,
   GamepadId,
@@ -36,8 +37,8 @@ import {
 const HISTORY_LIMIT = 200;
 
 const rumble = (playerNumber) => {
-  navigator.getGamepads();
-  playerNumber?.vibrationActuator?.playEffect("dual-rumble", {
+  const gamepad = navigator.getGamepads()[playerNumber];
+  gamepad?.vibrationActuator?.playEffect("dual-rumble", {
     startDelay: 0,
     duration: 1000,
     weakMagnitude: 1.0,
@@ -224,7 +225,9 @@ export function MainGamepad({ playerNumber }) {
             <ButtonsGrid>
               {pad.buttons.map((button, index) => (
                 <ButtonTile key={index} $value={button.value}>
-                  <b>{getButtonLabel(index, pad)}</b>
+                  <b>
+                    <ButtonLabel label={getButtonLabel(index, pad)} />
+                  </b>
                   <small>B{index}</small>
                 </ButtonTile>
               ))}
@@ -244,7 +247,7 @@ export function MainGamepad({ playerNumber }) {
                 <HistoryList ref={historyRef}>
                   {buttonHistory.map((buttonIndex, i) => (
                     <HistoryItem key={i}>
-                      {getButtonLabel(buttonIndex, pad)}
+                      <ButtonLabel label={getButtonLabel(buttonIndex, pad)} />
                     </HistoryItem>
                   ))}
                 </HistoryList>
