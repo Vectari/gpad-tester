@@ -253,27 +253,27 @@ export function MainPageInfo() {
         <h2>Common Problems and Repair Guides</h2>
         <ul>
           <li>
-            <Link to="/guides/Sony/PS5 Gamepad (DualSense)/PS5 Gamepad analog drift fix">
+            <Link to="/guides/ps5-controller-stick-drift">
               PS5 controller stick drift fix
             </Link>
           </li>
           <li>
-            <Link to="/guides/Sony/PS5 Gamepad (DualSense)/PS5 Gamepad analog replacement">
+            <Link to="/guides/ps5-analog-stick-replacement">
               PS5 analog stick replacement
             </Link>
           </li>
           <li>
-            <Link to="/guides/Sony/PS5 Gamepad (DualSense)/PS5 Gamepad buttons not working">
+            <Link to="/guides/ps5-controller-buttons-not-working">
               PS5 controller buttons not working
             </Link>
           </li>
           <li>
-            <Link to="/guides/Sony/PS5 Gamepad (DualSense)/PS5 Gamepad (DualSense) USB-C Replacement">
+            <Link to="/guides/ps5-controller-usb-c-replacement">
               PS5 controller USB-C port replacement
             </Link>
           </li>
           <li>
-            <Link to="/guides/Microsoft/Xbox Series Gamepad/Xbox Series Gamepad loud or sticky LT or RT buttons">
+            <Link to="/guides/xbox-series-loud-or-sticky-triggers">
               Xbox Series loud or sticky triggers
             </Link>
           </li>

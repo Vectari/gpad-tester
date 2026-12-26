@@ -3,7 +3,8 @@ import ReactDOM from "react-dom/client";
 import React from "react";
 import { RouterProvider, createBrowserRouter } from "react-router-dom";
 import { Main } from "./components/Main/Main.jsx";
-import { Guides } from "./components/Guides/Guides.jsx";
+import { ArticlesHub } from "./components/Articles/ArticlesHub.jsx";
+import { ArticlePage, OldGuideUrl } from "./components/Articles/ArticlePage.jsx";
 import App from "./App.jsx";
 import { PlayerOne } from "./views/PlayerOne/PlayerOne.jsx";
 import { PlayerTwo } from "./views/PlayerTwo/PlayerTwo.jsx";
@@ -48,28 +49,9 @@ const router = createBrowserRouter([
         path: "calibration",
         element: <Calibration />,
       },
-      {
-        path: "guides",
-        element: <Guides />,
-        children: [
-          {
-            path: ":companySlug",
-            element: <Guides />,
-            children: [
-              {
-                path: ":deviceSlug",
-                element: <Guides />,
-                children: [
-                  {
-                    path: ":guideSlug",
-                    element: <Guides />,
-                  },
-                ],
-              },
-            ],
-          },
-        ],
-      },
+      { path: "guides", element: <ArticlesHub /> },
+      { path: "guides/:slug", element: <ArticlePage /> },
+      { path: "guides/*", element: <OldGuideUrl /> },
       {
         path: "about",
         element: <About />,

@@ -119,7 +119,7 @@ export function Navbar() {
 
           <NavLink
             to="/guides"
-            className={activeLink === "/guides" ? "active" : ""}
+            className={activeLink.startsWith("/guides") ? "active" : ""}
             aria-label="Guides"
           >
             <FaTools />

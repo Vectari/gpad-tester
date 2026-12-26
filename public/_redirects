@@ -1,3 +1,31 @@
 /main       /   301
 /main/one   /   301
+
+# Old guide addresses
+/guides/Sony/PS5%20Gamepad%20(DualSense)/PS5%20Gamepad%20analog%20drift%20fix  /guides/ps5-controller-stick-drift  301
+/guides/Sony/PS5%20Gamepad%20(DualSense)/PS5%20Gamepad%20analog%20replacement  /guides/ps5-analog-stick-replacement  301
+/guides/Sony/PS5%20Gamepad%20(DualSense)/PS5%20Gamepad%20buttons%20not%20working  /guides/ps5-controller-buttons-not-working  301
+/guides/Sony/PS5%20Gamepad%20(DualSense)/PS5%20Gamepad%20(DualSense)%20USB-C%20Replacement  /guides/ps5-controller-usb-c-replacement  301
+/guides/Sony/PS5%20Gamepad%20(DualSense%20Edge)/PS5%20Edge%20Gamepad%20analog%20replacement%20and%20calibration:%20HALLA,%20TMR,%20original  /guides/dualsense-edge-stick-replacement  301
+/guides/Sony/PlayStation%204%20FAT%20(PS4)/PS4%20FAT%20HDMI%20Replacement  /guides/ps4-hdmi-port-replacement  301
+/guides/Sony/PlayStation%204%20Slim%20(PS4%20Slim)/PS4%20Slim%20HDMI%20Replacement  /guides/ps4-hdmi-port-replacement  301
+/guides/Sony/PlayStation%204%20PRO%20(PS4%20PRO)/PS4%20PRO%20HDMI%20Replacement  /guides/ps4-hdmi-port-replacement  301
+/guides/Sony/PlayStation%205%20(PS5)/PS5%20HDMI%20Replacement  /guides/ps5-hdmi-port-replacement  301
+/guides/Sony/PlayStation%205%20Slim%20(PS5%20Slim)/PS5%20Slim%20HDMI%20Replacement  /guides/ps5-hdmi-port-replacement  301
+/guides/Sony/PlayStation%205%20PRO%20(PS5%20PRO)/PS5%20PRO%20HDMI%20Replacement  /guides/ps5-hdmi-port-replacement  301
+/guides/Microsoft/Xbox%20One%20Gamepad/XBOX%20ONE%20Gamepad%20drift%20on%20new%20analog%20and%20manual%20resistance%20adjustment  /guides/xbox-controller-stick-drift  301
+/guides/Microsoft/Xbox%20Series%20Gamepad/XBOX%20Series%20Gamepad%20drift%20on%20new%20analog%20and%20manual%20resistance%20adjustment  /guides/xbox-controller-stick-drift  301
+/guides/Microsoft/Xbox%20Series%20Gamepad/Xbox%20Series%20Gamepad%20loud%20or%20sticky%20LT%20or%20RT%20buttons  /guides/xbox-series-loud-or-sticky-triggers  301
+/guides/HDMI/All%20consoles/All%20consoles%20HDMI%20diode%20test  /guides/console-hdmi-diode-test  301
+/guides/USB-C/PS5%20Gamepad%20(DualSense)/PS5%20Gamepad%20(DualSense)%20USB-C%20diode%20test  /guides/ps5-controller-usb-c-diode-test  301
+/guides/USB-C/XBOX%20Series%20Gamepad/XBOX%20Series%20Gamepad%20USB-C%20diode%20test  /guides/xbox-series-controller-usb-c-diode-test  301
+/guides/Sony  /guides/playstation  301
+/guides/Sony/*  /guides/playstation  301
+/guides/Microsoft  /guides/xbox  301
+/guides/Microsoft/*  /guides/xbox  301
+/guides/HDMI  /guides  301
+/guides/HDMI/*  /guides  301
+/guides/USB-C  /guides  301
+/guides/USB-C/*  /guides  301
+
 /*          /index.html   200

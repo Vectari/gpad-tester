@@ -37,7 +37,7 @@ export function Calibration() {
           <a
             className="ps5_edge_guide"
             target="_blank"
-            href="/guides/Sony/PS5%20Gamepad%20(DualSense%20Edge)/PS5%20Edge%20Gamepad%20analog%20replacement%20and%20calibration:%20HALLA,%20TMR,%20original"
+            href="/guides/dualsense-edge-stick-replacement"
           >
             GUIDE HERE: PS5 Edge Gamepad analog replacement and calibration:
             HALLA, TMR, original
