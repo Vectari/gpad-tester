@@ -61,7 +61,7 @@ export function MainGamepad({ playerNumber }) {
   const [scaleValue, setScaleValue] = useState(
     localStorage.getItem("interfaceScale")
       ? localStorage.getItem("interfaceScale")
-      : "scale1"
+      : "scale1",
   );
   const [infiniteVibration, setInfiniteVibration] = useState(false);
 
@@ -105,7 +105,12 @@ export function MainGamepad({ playerNumber }) {
               newHistory.push(`B${index}`);
             }
           });
-          setButtonHistory((prevHistory) => [...prevHistory, ...newHistory]);
+          // Update only when something is pressed, keep the last 1000 entries
+          if (newHistory.length > 0) {
+            setButtonHistory((prevHistory) =>
+              [...prevHistory, ...newHistory].slice(-1000),
+            );
+          }
         }
       }
 
@@ -257,7 +262,7 @@ export function MainGamepad({ playerNumber }) {
             {(i === 6 || i === 7) && buttonsValue.toFixed(2)}
           </span>
           <br />
-        </StyledButtons>
+        </StyledButtons>,
       );
     }
   }
@@ -280,7 +285,7 @@ export function MainGamepad({ playerNumber }) {
           >
             {renderedAxesValue}
           </span>
-        </div>
+        </div>,
       );
     }
   }
@@ -299,8 +304,8 @@ export function MainGamepad({ playerNumber }) {
           </StyledLoader>
 
           <ConnectInfo>
-            Connect gamepad via USB or Bluetooth (only USB on Linux) and
-            press any key
+            Connect gamepad via USB or Bluetooth (only USB on Linux) and press
+            any key
           </ConnectInfo>
 
           <StyledSVG>

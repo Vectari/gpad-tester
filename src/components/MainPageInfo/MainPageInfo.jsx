@@ -109,12 +109,16 @@ export function MainPageInfo() {
         <StyledImgWrapper>
           <img
             src={x_series_full}
+            width="450"
+            height="314"
             loading="lazy"
             decoding="async"
             alt="Xbox Series X controller test – front view"
           />
           <img
             src={x_series_open}
+            width="450"
+            height="290"
             loading="lazy"
             decoding="async"
             alt="Xbox Series X controller inside – analogs and button modules"
@@ -202,12 +206,16 @@ export function MainPageInfo() {
       <StyledImgWrapper>
         <img
           src={ps5_full}
+          width="450"
+          height="307"
           loading="lazy"
           decoding="async"
           alt="PS5 DualSense controller test – front view"
         />
         <img
           src={ps5_mb}
+          width="450"
+          height="272"
           loading="lazy"
           decoding="async"
           alt="PS5 DualSense controller inside – analog module"

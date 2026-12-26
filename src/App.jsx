@@ -10,7 +10,16 @@ function App() {
   return (
     <>
       <Navbar />
-      <Outlet />
+      <main
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          width: "100%",
+        }}
+      >
+        <Outlet />
+      </main>
       <ScrollToTopButton />
       {/* <MainPageInfo /> */}
       {/* <Footer /> */}

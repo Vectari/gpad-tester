@@ -93,6 +93,7 @@ export function Navbar() {
                 ? "active"
                 : ""
             }
+            aria-label="Main"
           >
             <FaHome />
             <SpanText>Main</SpanText>
@@ -101,6 +102,7 @@ export function Navbar() {
           <NavLink
             to="/calibration"
             className={activeLink === "/calibration" ? "active" : ""}
+            aria-label="Calibration"
           >
             <RiCrosshair2Line />
             <SpanText>Calibration</SpanText>
@@ -109,6 +111,7 @@ export function Navbar() {
           <NavLink
             to="/guides"
             className={activeLink === "/guides" ? "active" : ""}
+            aria-label="Guides"
           >
             <FaTools />
             <SpanText>Guides</SpanText>
@@ -117,6 +120,7 @@ export function Navbar() {
           <NavLink
             to="/about"
             className={activeLink === "/about" ? "active" : ""}
+            aria-label="About"
           >
             <FaInfoCircle />
             <SpanText>About</SpanText>
