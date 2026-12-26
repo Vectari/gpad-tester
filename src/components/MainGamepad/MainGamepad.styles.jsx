@@ -108,30 +108,6 @@ export const StyledLoaderTextWrapper = styled.span`
   width: 1150px;
   justify-items: center;
 
-  &.scale08 {
-    transform: scale(0.8);
-    margin-top: -2.7rem;
-  }
-
-  &.scale09 {
-    transform: scale(0.9);
-    margin-top: -0.4rem;
-  }
-
-  &.scale1 {
-    transform: scale(1);
-  }
-
-  &.scale11 {
-    transform: scale(1.1);
-    margin-top: 4.1rem;
-  }
-
-  &.scale12 {
-    transform: scale(1.2);
-    margin-top: 6.5rem;
-  }
-
   @media (max-width: 765px) {
     width: 90%;
     font-size: 0.9rem;
@@ -166,30 +142,6 @@ export const StyledContener = styled.div`
   border-radius: 1rem;
   margin-left: 1rem;
   margin-right: 1rem;
-
-  &.scale08 {
-    transform: scale(0.8);
-    margin-top: -2.7rem;
-  }
-
-  &.scale09 {
-    transform: scale(0.9);
-    margin-top: -0.4rem;
-  }
-
-  &.scale1 {
-    transform: scale(1);
-  }
-
-  &.scale11 {
-    transform: scale(1.1);
-    margin-top: 4.1rem;
-  }
-
-  &.scale12 {
-    transform: scale(1.2);
-    margin-top: 6.5rem;
-  }
 
   p {
     font-size: 1.2rem;

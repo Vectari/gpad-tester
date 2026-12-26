@@ -58,11 +58,7 @@ export function MainGamepad({ playerNumber }) {
   // const [axes, setAxes] = useState(0);
   const [buttonHistory, setButtonHistory] = useState([]);
   const historyListRef = useRef(null);
-  const [scaleValue, setScaleValue] = useState(
-    localStorage.getItem("interfaceScale")
-      ? localStorage.getItem("interfaceScale")
-      : "scale1",
-  );
+  const pressedRef = useRef([]);
   const [infiniteVibration, setInfiniteVibration] = useState(false);
 
   useEffect(() => {
@@ -98,53 +94,32 @@ export function MainGamepad({ playerNumber }) {
         // setAxes(gpad.axes.length);
 
         // -------------------------- Update buttons history
-        if (gpad && gpad.buttons) {
-          const newHistory = [];
-          gpad.buttons.forEach((button, index) => {
-            if (button.pressed) {
-              newHistory.push(`B${index}`);
-            }
-          });
-          // Update only when something is pressed, keep the last 1000 entries
-          if (newHistory.length > 0) {
-            setButtonHistory((prevHistory) =>
-              [...prevHistory, ...newHistory].slice(-1000),
-            );
+        // Add a button only at the moment it goes from released to pressed
+        const newPresses = [];
+        gpad.buttons.forEach((button, index) => {
+          if (button.pressed && !pressedRef.current[index]) {
+            newPresses.push(`B${index}`);
           }
+          pressedRef.current[index] = button.pressed;
+        });
+
+        if (newPresses.length > 0) {
+          setButtonHistory((prevHistory) =>
+            [...prevHistory, ...newPresses].slice(-200),
+          );
         }
       }
 
       if (navigator.getGamepads()[playerNumber] === null) {
         setConnectionStatus(false);
         setButtonHistory([]);
+        pressedRef.current = [];
         // setAxes(0);
         setButtons(0);
       }
     }, 10);
     return () => clearInterval(interval);
   }, [playerNumber]);
-
-  // ------------------------------- SCALE INTERFACE SECTION
-  const scaleInterface = (
-    <>
-      <label>Interface scale: </label>
-      <select
-        value={scaleValue}
-        onChange={(e) => {
-          setScaleValue(e.target.value);
-          localStorage.setItem("interfaceScale", e.target.value);
-        }}
-      >
-        <option value={"scale1"}>x1.0</option>
-        <option value={"scale08"}>x0.8</option>
-        <option value={"scale09"}>x0.9</option>
-        <option value={"scale11"}>x1.1</option>
-        <option value={"scale12"}>x1.2</option>
-      </select>
-      <br />
-      <br />
-    </>
-  );
 
   // ------------------------------- BUTTONS HISTORY SECTION
   useEffect(() => {
@@ -302,7 +277,7 @@ export function MainGamepad({ playerNumber }) {
     return (
       <>
         <MobileInfo />
-        <StyledLoaderTextWrapper className={scaleValue}>
+        <StyledLoaderTextWrapper>
           <StyledLoader>
             <div></div>
             <div></div>
@@ -326,9 +301,8 @@ export function MainGamepad({ playerNumber }) {
     return (
       <>
         <MobileInfo />
-        <StyledContener className={scaleValue}>
+        <StyledContener>
           <AxesAndButtonsWrapper>
-            {scaleInterface}
             <p>
               <span>Gamepad ID:</span> {gamepadName}
             </p>
@@ -378,9 +352,8 @@ export function MainGamepad({ playerNumber }) {
     return (
       <>
         <MobileInfo />
-        <StyledContener className={scaleValue}>
+        <StyledContener>
           <AxesAndButtonsWrapper>
-            {scaleInterface}
             <p>
               <span>Gamepad ID:</span> {gamepadName}
             </p>
