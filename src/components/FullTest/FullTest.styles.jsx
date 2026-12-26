@@ -99,7 +99,7 @@ export const ControllerView = styled.div`
   svg {
     width: 100%;
     max-width: 300px;
-    height: 160px;
+    height: 170px;
   }
 `;
 

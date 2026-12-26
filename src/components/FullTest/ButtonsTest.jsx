@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ButtonLabel } from "../MainGamepad/ButtonLabel";
-import { PS4SVG } from "../PS4SVG/PS4SVG";
+import { ControllerArt } from "../ControllerArt/ControllerArt";
 import { Button, ControllerView, Note, Row, Tile, Tiles } from "./FullTest.styles";
 
 // [name, label, presses needed]
@@ -34,9 +34,15 @@ function LiveController({ controller }) {
   const sticks = sample?.sticks || { leftX: 0, leftY: 0, rightX: 0, rightY: 0 };
   const [lt = 0, rt = 0] = sample?.triggers || [];
 
+  const variant = { DS4: "ds4", DS5: "ds5", EDGE: "edge" }[controller.model];
+
   return (
     <ControllerView>
-      <PS4SVG
+      <ControllerArt
+        variant={variant}
+        fnLeftPressed={buttons.fnLeft}
+        fnRightPressed={buttons.fnRight}
+        mutePressed={buttons.mute}
         {...sticks}
         lt={lt}
         rt={rt}

@@ -20,20 +20,45 @@ const StyledSendMail = styled.a`
   }
 `;
 
-const StyledCredits = styled.p`
+const StyledCredits = styled.section`
   max-width: 600px;
-  margin: 0 auto;
+  margin: 2rem auto 0;
   padding: 0 16px;
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   line-height: 1.6;
-  text-align: center;
   color: ${Theme.secondary};
+
+  h3 {
+    color: ${Theme.interface};
+    margin-bottom: 0.5rem;
+    text-align: center;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  li {
+    margin-bottom: 0.4rem;
+  }
+
+  p {
+    margin-top: 1rem;
+    text-align: center;
+  }
 
   a {
     color: inherit;
     text-decoration: underline;
   }
 `;
+
+const Link = ({ href, children }) => (
+  <a href={href} target="_blank" rel="noreferrer">
+    {children}
+  </a>
+);
 
 export function About() {
   return (
@@ -48,22 +73,54 @@ export function About() {
       <p>gpadtester.info@gmail.com</p>
       <br />
       <StyledCredits>
-        Icons:{" "}
-        <a href="https://fontawesome.com" target="_blank" rel="noreferrer">
-          Font Awesome
-        </a>{" "}
-        (
-        <a
-          href="https://creativecommons.org/licenses/by/4.0/"
-          target="_blank"
-          rel="noreferrer"
-        >
-          CC BY 4.0
-        </a>
-        ), Grommet Icons and Remix Icon (Apache 2.0).
-        <br />
-        PlayStation and Xbox are trademarks of their respective owners.
-        GPadTester.com is not affiliated with Sony or Microsoft.
+        <h3>Credits</h3>
+        <ul>
+          <li>
+            Calibration and hardware test:{" "}
+            <Link href="https://github.com/dualshock-tools/dualshock-tools.github.io">
+              dualshock-tools
+            </Link>{" "}
+            by the_al and Mathias Malmqvist (MIT). The project also thanks Battle
+            Beaver Customs, romek77 and{" "}
+            <Link href="https://github.com/daidr/dualsense-tester">daidr</Link>.
+          </li>
+          <li>
+            DualSense Edge module calibration notes:{" "}
+            <Link href="https://github.com/lewy20041/Dualsense_Edge_Modules_Callibration">
+              lewy20041
+            </Link>
+            .
+          </li>
+          <li>
+            Controller drawings:{" "}
+            <Link href="https://gidedin.itch.io/gamepad-line-art-pack">
+              Gamepad Line Art Pack
+            </Link>{" "}
+            by gidedin (CC0).
+          </li>
+          <li>
+            Icons:{" "}
+            <Link href="https://fontawesome.com">Font Awesome</Link> (
+            <Link href="https://creativecommons.org/licenses/by/4.0/">
+              CC BY 4.0
+            </Link>
+            ), Grommet Icons and Remix Icon (Apache 2.0).
+          </li>
+          <li>
+            Built with React, React Router, styled-components, React Icons,
+            Bootstrap, jQuery and the Roboto font.
+          </li>
+        </ul>
+        <p>
+          <a href="/third-party-licenses.txt" target="_blank" rel="noreferrer">
+            Full license texts
+          </a>
+        </p>
+        <p>
+          PlayStation, Xbox and Nintendo Switch are trademarks of their
+          respective owners. GPadTester.com is not affiliated with Sony,
+          Microsoft or Nintendo.
+        </p>
       </StyledCredits>
       <br />
     </>

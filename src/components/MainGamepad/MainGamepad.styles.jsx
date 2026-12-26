@@ -100,6 +100,11 @@ export const SmallButton = styled.button`
   &:hover {
     background-color: #eceef1;
   }
+
+  ${(props) =>
+    props.$active
+      ? "&, &:hover { color: #ffffff; background-color: #2c2c2c; border-color: #2c2c2c; }"
+      : ""}
 `;
 
 export const PrimaryButton = styled.button`
@@ -139,6 +144,15 @@ export const PadGraphic = styled.div`
       max-height: 360px;
     }
   }
+`;
+
+export const VariantSwitch = styled.div`
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: #5b616b;
 `;
 
 export const ButtonsGrid = styled.div`

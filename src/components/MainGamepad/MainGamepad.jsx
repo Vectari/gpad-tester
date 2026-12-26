@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { FaBluetoothB, FaUsb } from "react-icons/fa";
 import { AxesSVG } from "../../components/AxesSVG/AxesSVG";
-import { XboxSVG } from "../../components/XboxSVG/XboxSVG";
-import { PS4SVG } from "../../components/PS4SVG/PS4SVG";
+import { ControllerArt } from "../ControllerArt/ControllerArt";
+import { getXboxModel } from "../ControllerArt/getXboxModel";
 import { MainPageInfo } from "../MainPageInfo/MainPageInfo";
 import { AudioRecorder } from "../AudioRecorder/AudioRecorder";
 import { getButtonLabel, getGamepadType } from "./gamepadLabels";
@@ -20,6 +20,7 @@ import {
   PrimaryButton,
   PadCard,
   PadGraphic,
+  VariantSwitch,
   ButtonsGrid,
   ButtonTile,
   TriggerRow,
@@ -36,6 +37,16 @@ import {
 } from "./MainGamepad.styles";
 
 const HISTORY_LIMIT = 200;
+const XBOX_KEY = "xbox-drawing";
+
+// Storage can be blocked in some browsers
+const readXboxChoice = () => {
+  try {
+    return localStorage.getItem(XBOX_KEY);
+  } catch {
+    return null;
+  }
+};
 
 const rumble = (playerNumber) => {
   const gamepad = navigator.getGamepads()[playerNumber];
@@ -62,6 +73,7 @@ export function MainGamepad({ playerNumber }) {
   const [pad, setPad] = useState(null);
   const [buttonHistory, setButtonHistory] = useState([]);
   const [infiniteVibration, setInfiniteVibration] = useState(false);
+  const [xboxChoice, setXboxChoice] = useState(readXboxChoice);
   const historyRef = useRef(null);
   const pressedRef = useRef([]);
   const signatureRef = useRef("");
@@ -180,7 +192,25 @@ export function MainGamepad({ playerNumber }) {
   const type = getGamepadType(pad.id);
   const useXboxGraphic =
     type === "xbox" || (type === "generic" && pad.buttons.length === 17);
-  const Graphic = useXboxGraphic ? XboxSVG : PS4SVG;
+  const xboxModel = useXboxGraphic ? getXboxModel(pad.id) : null;
+  const askXboxModel = useXboxGraphic && !xboxModel;
+
+  let variant = /0ce6|dualsense/i.test(pad.id) ? "ds5" : "ds4";
+  if (/0df2|dualsense edge/i.test(pad.id)) {
+    variant = "edge";
+  }
+  if (useXboxGraphic) {
+    variant = xboxModel || (xboxChoice === "xone" ? "xone" : "xseries");
+  }
+
+  const chooseXbox = (choice) => {
+    setXboxChoice(choice);
+    try {
+      localStorage.setItem(XBOX_KEY, choice);
+    } catch {
+      // the choice just will not be remembered
+    }
+  };
 
   const [leftX = 0, leftY = 0, rightX = 0, rightY = 0] = pad.axes;
 
@@ -219,7 +249,8 @@ export function MainGamepad({ playerNumber }) {
           {/* ------------------------------- GAMEPAD AND BUTTONS */}
           <PadCard>
             <PadGraphic>
-              <Graphic
+              <ControllerArt
+                variant={variant}
                 leftX={leftX}
                 leftY={leftY}
                 rightX={rightX}
@@ -244,6 +275,25 @@ export function MainGamepad({ playerNumber }) {
                 touchbarPressed={isPressed(17)}
               />
             </PadGraphic>
+
+            {askXboxModel ? (
+              <VariantSwitch>
+                Drawing:
+                {[
+                  ["xone", "Xbox One"],
+                  ["xseries", "Xbox Series"],
+                ].map(([value, label]) => (
+                  <SmallButton
+                    key={value}
+                    $active={variant === value}
+                    aria-pressed={variant === value}
+                    onClick={() => chooseXbox(value)}
+                  >
+                    {label}
+                  </SmallButton>
+                ))}
+              </VariantSwitch>
+            ) : null}
 
             <ButtonsGrid>
               {pad.buttons.map((button, index) => (
