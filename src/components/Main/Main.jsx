@@ -139,12 +139,7 @@ export function Main() {
     <>
       <StyledUl>
         <FirstTwo>
-          <NavLink
-            to="/main/one"
-            className={
-              activeLink === "/" || activeLink === "/main" ? "active" : ""
-            }
-          >
+          <NavLink to="/" className={activeLink === "/" ? "active" : ""}>
             <li>
               Gamepad #1
               <StyledConnected>
