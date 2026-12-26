@@ -1,5 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Button, Note, Row, Warning } from "./FullTest.styles";
+import { FaUsb, FaWaveSquare } from "react-icons/fa";
+import {
+  Button,
+  Center,
+  Dot,
+  Dots,
+  LightBar,
+  Motor,
+  Note,
+  Row,
+  TriggerGauge,
+  Warning,
+} from "./FullTest.styles";
 
 // Output errors only mean that the controller was unplugged
 const ignore = () => {};
@@ -9,6 +21,9 @@ export function UsbTest({ disconnects }) {
   return (
     <>
       <p>Gently wiggle the USB cable and watch if the controller disconnects.</p>
+      <Center>
+        <FaUsb size={90} aria-hidden="true" />
+      </Center>
       <Warning>Be gentle to avoid damaging the port.</Warning>
       <p>
         Disconnects during this test: <b>{disconnects - startCount}</b>
@@ -19,6 +34,9 @@ export function UsbTest({ disconnects }) {
 
 export function TriggerTest({ controller }) {
   const [side, setSide] = useState("left");
+  const [travel, setTravel] = useState([0, 0]);
+
+  useEffect(() => controller.subscribe(({ triggers }) => setTravel(triggers)), [controller]);
 
   useEffect(() => {
     controller.setTriggerResistance(side).catch(ignore);
@@ -36,6 +54,16 @@ export function TriggerTest({ controller }) {
         One trigger at a time gets a strong resistance. Press L2, then switch to
         R2 and press it.
       </p>
+      <Center>
+        {["L2", "R2"].map((name, i) => (
+          <TriggerGauge key={name} $active={side === (i === 0 ? "left" : "right")}>
+            <div>
+              <div style={{ height: `${travel[i] * 100}%` }} />
+            </div>
+            {name}
+          </TriggerGauge>
+        ))}
+      </Center>
       <Row>
         <Button $primary={side === "left"} onClick={() => setSide("left")}>
           L2
@@ -50,11 +78,15 @@ export function TriggerTest({ controller }) {
 
 export function VibrationTest({ controller }) {
   const timersRef = useRef([]);
+  const [motors, setMotors] = useState([0, 0]);
 
   const run = useCallback(() => {
     timersRef.current.forEach(clearTimeout);
     const step = (left, right, delay) =>
-      setTimeout(() => controller.setVibration(left, right).catch(ignore), delay);
+      setTimeout(() => {
+        setMotors([left, right]);
+        controller.setVibration(left, right).catch(ignore);
+      }, delay);
     timersRef.current = [step(255, 0, 0), step(0, 0, 500), step(0, 255, 1000), step(0, 0, 1500)];
   }, [controller]);
 
@@ -69,6 +101,16 @@ export function VibrationTest({ controller }) {
   return (
     <>
       <p>First the heavy motor (left) vibrates, then the light one (right).</p>
+      <Center>
+        <Motor $active={motors[0] > 0}>
+          <FaWaveSquare aria-hidden="true" />
+          Left motor
+        </Motor>
+        <Motor $active={motors[1] > 0}>
+          <FaWaveSquare aria-hidden="true" />
+          Right motor
+        </Motor>
+      </Center>
       <Row>
         <Button onClick={run}>Repeat</Button>
       </Row>
@@ -84,6 +126,8 @@ const COLORS = [
 const PLAYER_PATTERNS = [0b10001, 0b01010, 0b00100, 0b01010, 0b10001, 0b11111, 0, 0b11111, 0];
 
 export function LightsTest({ controller }) {
+  const [preview, setPreview] = useState({ color: COLORS[0], pattern: 0 });
+
   useEffect(() => {
     let step = 0;
     controller.setMuteLed(2).catch(ignore);
@@ -91,6 +135,7 @@ export function LightsTest({ controller }) {
       const color = COLORS[Math.floor(step / PLAYER_PATTERNS.length) % COLORS.length];
       const pattern = PLAYER_PATTERNS[step % PLAYER_PATTERNS.length];
       step += 1;
+      setPreview({ color, pattern });
       try {
         await controller.setLightbar(...color);
         await controller.setPlayerLights(pattern);
@@ -105,12 +150,27 @@ export function LightsTest({ controller }) {
     };
   }, [controller]);
 
+  const isDS4 = controller.model === "DS4";
+
   return (
-    <p>
-      {controller.model === "DS4"
-        ? "Watch the light bar change between red, green and blue."
-        : "Watch the light bar change colors, the player lights move and the mute button pulse."}
-    </p>
+    <>
+      <p>
+        {isDS4
+          ? "Watch the light bar change between red, green and blue."
+          : "Watch the light bar change colors, the player lights move and the mute button pulse."}
+      </p>
+      <Center style={{ flexDirection: "column", gap: 14 }}>
+        <LightBar style={{ backgroundColor: `rgb(${preview.color})` }} />
+        {isDS4 ? null : (
+          <Dots>
+            {[0, 1, 2, 3, 4].map((i) => (
+              <Dot key={i} $on={preview.pattern & (1 << i)} />
+            ))}
+          </Dots>
+        )}
+        <Note>Your controller should show the same as this preview.</Note>
+      </Center>
+    </>
   );
 }
 

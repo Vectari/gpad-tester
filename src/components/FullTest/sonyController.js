@@ -65,9 +65,9 @@ const EDGE_BUTTONS = [
 ];
 
 const LAYOUTS = {
-  DS4: { buttons: DS4_BUTTONS, dpad: 4, imu: 12, touch: 34, battery: 29 },
-  DS5: { buttons: DS5_BUTTONS, dpad: 7, imu: 15, touch: 32, battery: 52 },
-  EDGE: { buttons: EDGE_BUTTONS, dpad: 7, imu: 15, touch: 32, battery: 52 },
+  DS4: { buttons: DS4_BUTTONS, dpad: 4, triggers: [7, 8], imu: 12, touch: 34, battery: 29 },
+  DS5: { buttons: DS5_BUTTONS, dpad: 7, triggers: [4, 5], imu: 15, touch: 32, battery: 52 },
+  EDGE: { buttons: EDGE_BUTTONS, dpad: 7, triggers: [4, 5], imu: 15, touch: 32, battery: 52 },
 };
 
 function parseButtons(data, layout) {
@@ -82,6 +82,15 @@ function parseButtons(data, layout) {
   buttons.down = hat >= 3 && hat <= 5;
   buttons.left = hat >= 5 && hat <= 7;
   return buttons;
+}
+
+// Stick positions (-1 to 1) and trigger travel (0 to 1), used by the graphics
+function parseAnalog(data, layout) {
+  const axis = (byte) => (data.getUint8(byte) - 127.5) / 127.5;
+  return {
+    sticks: { leftX: axis(0), leftY: axis(1), rightX: axis(2), rightY: axis(3) },
+    triggers: layout.triggers.map((byte) => data.getUint8(byte) / 255),
+  };
 }
 
 function parseImu(data, offset) {
@@ -156,6 +165,7 @@ export class SonyController {
         this.buttons = parseButtons(data, layout);
         const sample = {
           buttons: this.buttons,
+          ...parseAnalog(data, layout),
           touch: parseTouch(data, layout.touch),
           imu: parseImu(data, layout.imu),
           batteryLow: parseBatteryLow(data, this.model, layout.battery),

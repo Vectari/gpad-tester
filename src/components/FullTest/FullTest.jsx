@@ -1,17 +1,25 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import {
+  FaArrowsAltV,
+  FaCheckCircle,
+  FaCompass,
+  FaGamepad,
+  FaHandPointer,
+  FaHeadphones,
+  FaLightbulb,
+  FaMicrophone,
+  FaTimesCircle,
+  FaUsb,
+  FaVolumeUp,
+  FaWaveSquare,
+} from "react-icons/fa";
 import { isWebHidSupported, useSonyController } from "./useSonyController";
 import { ButtonsTest } from "./ButtonsTest";
 import { TrackpadTest } from "./TrackpadTest";
 import { MotionTest } from "./MotionTest";
 import { MicrophoneTest } from "./MicrophoneTest";
-import {
-  LightsTest,
-  ToneTest,
-  TriggerTest,
-  UsbTest,
-  VibrationTest,
-} from "./SimpleTests";
+import { LightsTest, ToneTest, TriggerTest, UsbTest, VibrationTest } from "./SimpleTests";
 import {
   Page,
   Content,
@@ -23,80 +31,32 @@ import {
   Button,
   Note,
   Warning,
+  Progress,
+  Meter,
+  Header,
+  IconBadge,
+  Center,
+  SummaryGrid,
+  SummaryTile,
 } from "./FullTest.styles";
 
 const ALL = ["DS4", "DS5", "EDGE"];
 const DUALSENSE = ["DS5", "EDGE"];
 
 const TESTS = [
-  {
-    id: "usb",
-    name: "USB port",
-    models: ALL,
-    render: (p) => <UsbTest {...p} />,
-  },
-  {
-    id: "buttons",
-    name: "Buttons",
-    models: ALL,
-    render: (p) => <ButtonsTest {...p} />,
-  },
-  {
-    id: "touchpad",
-    name: "Touchpad",
-    models: ALL,
-    render: (p) => <TrackpadTest {...p} />,
-  },
-  {
-    id: "motion",
-    name: "Motion sensors",
-    models: ALL,
-    render: (p) => <MotionTest {...p} />,
-  },
-  {
-    id: "triggers",
-    name: "Adaptive triggers",
-    models: DUALSENSE,
-    render: (p) => <TriggerTest {...p} />,
-  },
-  {
-    id: "vibration",
-    name: "Vibration",
-    models: ALL,
-    render: (p) => <VibrationTest {...p} />,
-  },
-  {
-    id: "lights",
-    name: "Lights",
-    models: ALL,
-    render: (p) => <LightsTest {...p} />,
-  },
-  {
-    id: "speaker",
-    name: "Speaker",
-    models: DUALSENSE,
-    render: (p) => <ToneTest {...p} target="speaker" />,
-  },
-  {
-    id: "headphones",
-    name: "Headphone jack",
-    models: ALL,
-    render: (p) => <ToneTest {...p} target="headphones" />,
-  },
-  {
-    id: "microphone",
-    name: "Microphone",
-    models: DUALSENSE,
-    render: (p) => <MicrophoneTest {...p} />,
-  },
+  { id: "usb", name: "USB port", Icon: FaUsb, models: ALL, render: (p) => <UsbTest {...p} /> },
+  { id: "buttons", name: "Buttons", Icon: FaGamepad, models: ALL, render: (p) => <ButtonsTest {...p} /> },
+  { id: "touchpad", name: "Touchpad", Icon: FaHandPointer, models: ALL, render: (p) => <TrackpadTest {...p} /> },
+  { id: "motion", name: "Motion sensors", Icon: FaCompass, models: ALL, render: (p) => <MotionTest {...p} /> },
+  { id: "triggers", name: "Adaptive triggers", Icon: FaArrowsAltV, models: DUALSENSE, render: (p) => <TriggerTest {...p} /> },
+  { id: "vibration", name: "Vibration", Icon: FaWaveSquare, models: ALL, render: (p) => <VibrationTest {...p} /> },
+  { id: "lights", name: "Lights", Icon: FaLightbulb, models: ALL, render: (p) => <LightsTest {...p} /> },
+  { id: "speaker", name: "Speaker", Icon: FaVolumeUp, models: DUALSENSE, render: (p) => <ToneTest {...p} target="speaker" /> },
+  { id: "headphones", name: "Headphone jack", Icon: FaHeadphones, models: ALL, render: (p) => <ToneTest {...p} target="headphones" /> },
+  { id: "microphone", name: "Microphone", Icon: FaMicrophone, models: DUALSENSE, render: (p) => <MicrophoneTest {...p} /> },
 ];
 
-const FACE_ACTIONS = {
-  square: "pass",
-  cross: "fail",
-  circle: "skip",
-  triangle: "back",
-};
+const FACE_ACTIONS = { square: "pass", cross: "fail", circle: "skip", triangle: "back" };
 
 export function FullTest() {
   const { controller, error, disconnects, connect } = useSonyController();
@@ -105,9 +65,7 @@ export function FullTest() {
   const [run, setRun] = useState(0);
   const [batteryLow, setBatteryLow] = useState(false);
 
-  const tests = TESTS.filter(
-    (test) => !controller || test.models.includes(controller.model),
-  );
+  const tests = TESTS.filter((test) => !controller || test.models.includes(controller.model));
   const activeIndex = tests.findIndex((test) => test.id === activeId);
   const active = tests[activeIndex];
   const done = tests.filter((test) => results[test.id]);
@@ -140,12 +98,7 @@ export function FullTest() {
         (button) => sample.buttons[button] && !previous[button],
       );
       previous = sample.buttons;
-      if (
-        !name ||
-        activeIdRef.current === "buttons" ||
-        performance.now() < lockedUntil
-      )
-        return;
+      if (!name || activeIdRef.current === "buttons" || performance.now() < lockedUntil) return;
       lockedUntil = performance.now() + 750;
       actionsRef.current[FACE_ACTIONS[name]]();
     });
@@ -173,12 +126,16 @@ export function FullTest() {
         {!isWebHidSupported() ? (
           <Card>
             <Warning>
-              This test needs WebHID. Open the page in Google Chrome or
-              Microsoft Edge on a computer.
+              This test needs WebHID. Open the page in Google Chrome or Microsoft
+              Edge on a computer.
             </Warning>
           </Card>
         ) : !controller ? (
           <Card>
+            <Center>
+              <FaUsb size={56} aria-hidden="true" />
+              <FaGamepad size={90} aria-hidden="true" />
+            </Center>
             <p>
               Connect a DualSense, DualSense Edge or DualShock 4 with a{" "}
               <b>USB cable</b>, press the button and choose your controller from
@@ -195,10 +152,14 @@ export function FullTest() {
         ) : (
           <>
             {batteryLow ? (
-              <Warning>
-                The battery is almost empty. Some tests may fail.
-              </Warning>
+              <Warning>The battery is almost empty. Some tests may fail.</Warning>
             ) : null}
+            <Progress>
+              <Meter>
+                <div style={{ width: `${(done.length / tests.length) * 100}%` }} />
+              </Meter>
+              {done.length} of {tests.length} done
+            </Progress>
             <Layout>
               <Card>
                 <b>{controller.name}</b>
@@ -210,10 +171,17 @@ export function FullTest() {
                         $result={results[test.id]}
                         onClick={() => setActiveId(test.id)}
                       >
-                        <span>{test.name}</span>
                         <span>
-                          {results[test.id] === "passed" ? "Passed" : null}
-                          {results[test.id] === "failed" ? "Failed" : null}
+                          <test.Icon aria-hidden="true" />
+                        </span>
+                        {test.name}
+                        <span>
+                          {results[test.id] === "passed" ? (
+                            <FaCheckCircle role="img" aria-label="Passed" />
+                          ) : null}
+                          {results[test.id] === "failed" ? (
+                            <FaTimesCircle role="img" aria-label="Failed" />
+                          ) : null}
                         </span>
                       </Step>
                     </li>
@@ -226,7 +194,17 @@ export function FullTest() {
 
               {active ? (
                 <Card key={`${active.id}-${run}`}>
-                  <h2>{active.name}</h2>
+                  <Header>
+                    <IconBadge>
+                      <active.Icon aria-hidden="true" />
+                    </IconBadge>
+                    <div>
+                      <h2>{active.name}</h2>
+                      <small>
+                        Step {activeIndex + 1} of {tests.length}
+                      </small>
+                    </div>
+                  </Header>
                   {active.render({ controller, actions, disconnects })}
                   <Row>
                     <Button $primary onClick={actions.pass}>
@@ -239,9 +217,7 @@ export function FullTest() {
                     </Button>
                   </Row>
                   {active.id !== "buttons" ? (
-                    <Note>
-                      On the controller: □ pass, ✕ fail, ○ skip, △ back.
-                    </Note>
+                    <Note>On the controller: □ pass, ✕ fail, ○ skip, △ back.</Note>
                   ) : null}
                 </Card>
               ) : (
@@ -251,6 +227,15 @@ export function FullTest() {
                     {passed} passed, {done.length - passed} failed,{" "}
                     {tests.length - done.length} not tested.
                   </p>
+                  <SummaryGrid>
+                    {tests.map((test) => (
+                      <SummaryTile key={test.id} $result={results[test.id] || "none"}>
+                        <test.Icon aria-hidden="true" />
+                        <b>{test.name}</b>
+                        {results[test.id] || "not tested"}
+                      </SummaryTile>
+                    ))}
+                  </SummaryGrid>
                   <Row>
                     <Button $primary onClick={restart}>
                       Test again
@@ -277,8 +262,8 @@ export function FullTest() {
             range, see <Link to="/calibration">calibration</Link>.
           </p>
           <Note>
-            Nothing is saved on the controller. Controller communication is
-            based on{" "}
+            Nothing is saved on the controller. Controller communication is based
+            on{" "}
             <a
               href="https://github.com/dualshock-tools/dualshock-tools.github.io"
               target="_blank"

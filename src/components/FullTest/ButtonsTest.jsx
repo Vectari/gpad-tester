@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ButtonLabel } from "../MainGamepad/ButtonLabel";
-import { Button, Note, Row, Tile, Tiles } from "./FullTest.styles";
+import { PS4SVG } from "../PS4SVG/PS4SVG";
+import { Button, ControllerView, Note, Row, Tile, Tiles } from "./FullTest.styles";
 
 // [name, label, presses needed]
 const buttonList = (model) => {
@@ -22,6 +23,43 @@ const buttonList = (model) => {
 
 const LONG_PRESS = { square: "pass", cross: "fail", triangle: "back", circle: "skip" };
 const LONG_PRESS_MS = 800;
+
+// The controller drawing lights up together with the real buttons
+function LiveController({ controller }) {
+  const [sample, setSample] = useState(null);
+
+  useEffect(() => controller.subscribe(setSample), [controller]);
+
+  const buttons = sample?.buttons || {};
+  const sticks = sample?.sticks || { leftX: 0, leftY: 0, rightX: 0, rightY: 0 };
+  const [lt = 0, rt = 0] = sample?.triggers || [];
+
+  return (
+    <ControllerView>
+      <PS4SVG
+        {...sticks}
+        lt={lt}
+        rt={rt}
+        l3Pressed={buttons.l3}
+        r3Pressed={buttons.r3}
+        lbPressed={buttons.l1}
+        rbPressed={buttons.r1}
+        APressed={buttons.cross}
+        BPressed={buttons.circle}
+        XPressed={buttons.square}
+        YPressed={buttons.triangle}
+        upPressed={buttons.up}
+        downPressed={buttons.down}
+        leftPressed={buttons.left}
+        rightPressed={buttons.right}
+        sharePressed={buttons.create}
+        optionsPressed={buttons.options}
+        logoPressed={buttons.ps}
+        touchbarPressed={buttons.touchpad}
+      />
+    </ControllerView>
+  );
+}
 
 export function ButtonsTest({ controller, actions }) {
   const buttons = buttonList(controller.model);
@@ -85,6 +123,7 @@ export function ButtonsTest({ controller, actions }) {
         Press every button until its tile turns green. Sticks, D-pad, face and
         shoulder buttons need three presses.
       </p>
+      <LiveController controller={controller} />
       <Tiles>
         {buttons.map(([name, label, needed]) => (
           <Tile key={name} $state={getState(name, needed)}>
@@ -97,11 +136,8 @@ export function ButtonsTest({ controller, actions }) {
           </Tile>
         ))}
       </Tiles>
-      <Note>
-        On the controller, hold a button for a moment: □ pass, ✕ fail, △ back,
-        ○ skip.
-      </Note>
-      <Row>
+      <Row style={{ justifyContent: "space-between" }}>
+        <Note>Hold on the controller: □ pass, ✕ fail, △ back, ○ skip.</Note>
         <Button onClick={() => setCounts({})}>Restart</Button>
       </Row>
     </>
