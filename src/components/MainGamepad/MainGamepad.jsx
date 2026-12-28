@@ -174,7 +174,11 @@ export function MainGamepad({ playerNumber }) {
             {/* As big as the drawing of a connected gamepad, so Chrome measures
                 the loading time (LCP) now and not when a gamepad is connected */}
             <WaitingPad aria-hidden="true">
-              <ControllerArt variant="ds5" />
+              {["ds5", "xseries", "ds4", "xone"].map((model) => (
+                <div key={model}>
+                  <ControllerArt variant={model} />
+                </div>
+              ))}
             </WaitingPad>
             <ConnectInfo />
             <ConnectionIcons>

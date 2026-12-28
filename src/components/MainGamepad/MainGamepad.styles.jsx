@@ -1,4 +1,4 @@
-import styled from "styled-components";
+import styled, { keyframes } from "styled-components";
 import { Theme } from "../../styles/Theme";
 
 export const TesterSection = styled.section`
@@ -11,10 +11,14 @@ export const TesterSection = styled.section`
   background-color: #f3f4f6;
   color: #1c1f23;
 
-  /* On phones the text below starts off screen, so it does not jump
-     when a gamepad connects (layout shift) */
-  @media (max-width: 765px) {
-    min-height: 100vh;
+  /* The waiting screen keeps room for the whole tester, so the text below
+     does not jump when a gamepad connects (layout shift). On narrow screens
+     the tester is tall, so the text simply starts off screen. */
+  min-height: 100vh;
+
+  /* Height of the connected tester: the drawing plus everything around it */
+  @media (min-width: 1101px) {
+    min-height: calc(clamp(300px, 100vh - 330px, 440px) + 225px);
   }
 `;
 
@@ -42,6 +46,7 @@ export const TesterGrid = styled.div`
   display: grid;
   grid-template-columns: 340px minmax(0, 1fr) 300px;
   grid-template-areas: "left pad right";
+  flex-grow: 1;
   gap: 14px;
   width: 100%;
   max-width: 1280px;
@@ -289,6 +294,7 @@ export const LoaderBox = styled.div`
   flex-direction: column;
   align-items: center;
   gap: 1rem;
+  flex-grow: 1;
   width: 100%;
   max-width: 1280px;
   padding: 1rem 1rem 1.5rem;
@@ -297,18 +303,68 @@ export const LoaderBox = styled.div`
   border: 1px solid #e1e4e8;
   border-radius: 14px;
 
-  @media (max-width: 765px) {
-    flex-grow: 1;
+  @media (min-width: 766px) {
+    justify-content: center;
   }
 `;
 
-// A little bigger than PadGraphic, so no connected gamepad is larger than it
+const padFade = keyframes`
+  0%,
+  19% {
+    opacity: 1;
+  }
+  25%,
+  94% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+`;
+
+// Drawings of gamepads that slowly change into each other. The first one is a
+// little bigger than PadGraphic and the others are smaller than the first one,
+// so Chrome does not count any later drawing as the largest paint (LCP).
 export const WaitingPad = styled.div`
   width: 100%;
   max-width: 660px;
-  display: flex;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   opacity: 0.35;
+
+  > div {
+    grid-area: 1 / 1;
+    display: flex;
+    justify-content: center;
+    opacity: 0;
+    animation: ${padFade} 24s linear infinite;
+  }
+
+  > div:nth-child(1) {
+    opacity: 1;
+  }
+
+  > div:nth-child(n + 2) {
+    transform: scale(0.94);
+  }
+
+  > div:nth-child(2) {
+    animation-delay: -18s;
+  }
+
+  > div:nth-child(3) {
+    animation-delay: -12s;
+  }
+
+  > div:nth-child(4) {
+    animation-delay: -6s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    > div {
+      animation: none;
+    }
+  }
 
   svg {
     flex-shrink: 0;
