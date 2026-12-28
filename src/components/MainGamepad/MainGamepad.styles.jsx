@@ -288,10 +288,10 @@ export const LoaderBox = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1.5rem;
+  gap: 1rem;
   width: 100%;
   max-width: 1280px;
-  padding: 3rem 1rem;
+  padding: 1rem 1rem 1.5rem;
   text-align: center;
   background-color: ${Theme.white};
   border: 1px solid #e1e4e8;
@@ -302,45 +302,24 @@ export const LoaderBox = styled.div`
   }
 `;
 
-export const StyledLoader = styled.div`
-  position: relative;
-  width: 80px;
-  height: 80px;
-  color: ${Theme.black};
+// A little bigger than PadGraphic, so no connected gamepad is larger than it
+export const WaitingPad = styled.div`
+  width: 100%;
+  max-width: 660px;
+  display: flex;
+  justify-content: center;
+  opacity: 0.35;
 
-  div {
-    position: absolute;
-    border: 4px solid currentColor;
-    border-radius: 50%;
-    animation: lds-ripple 1s cubic-bezier(0, 0.2, 0.8, 1) infinite;
+  svg {
+    flex-shrink: 0;
+    width: 104%;
+    height: clamp(312px, calc(100vh - 315px), 455px);
   }
 
-  div:nth-child(2) {
-    animation-delay: -0.5s;
-  }
-
-  @keyframes lds-ripple {
-    0%,
-    4.9% {
-      top: 36px;
-      left: 36px;
-      width: 8px;
-      height: 8px;
-      opacity: 0;
-    }
-    5% {
-      top: 36px;
-      left: 36px;
-      width: 8px;
-      height: 8px;
-      opacity: 1;
-    }
-    100% {
-      top: 0;
-      left: 0;
-      width: 80px;
-      height: 80px;
-      opacity: 0;
+  @media (max-width: 765px) {
+    svg {
+      height: auto;
+      max-height: 375px;
     }
   }
 `;
@@ -366,7 +345,7 @@ export const ConnectionIcons = styled.div`
 
   svg {
     width: auto;
-    height: 60px;
+    height: 40px;
   }
 
   @media (max-width: 765px) {

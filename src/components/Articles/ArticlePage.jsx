@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Link, Navigate, useLocation, useParams } from "react-router-dom";
 import { articles, articlePath, findArticle, PLATFORMS, TYPES } from "../../content/articles";
 import { findOldUrl } from "../../content/oldUrls";
@@ -101,7 +102,10 @@ export function ArticlePage() {
         {article.warning ? <Note>{article.warning}</Note> : null}
 
         <Body>
-          <article.Body />
+          {/* The empty box keeps the rest of the page from jumping */}
+          <Suspense key={article.slug} fallback={<div style={{ minHeight: "100vh" }} />}>
+            <article.Body />
+          </Suspense>
         </Body>
       </article>
 

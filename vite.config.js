@@ -11,6 +11,21 @@ const noAdsInDev = () => ({
     html.replace(/<script[^>]*adsbygoogle[^>]*>\s*<\/script>/, ""),
 });
 
+// "article.jsx?meta" gives only the meta of an article. Titles and lists use it,
+// so the text of an article is downloaded only when someone opens it
+const articleMeta = () => ({
+  name: "article-meta",
+  enforce: "pre",
+  load(id) {
+    const [file, query] = id.split("?");
+    if (query !== "meta") return;
+    const text = readFileSync(file, "utf8").replace(/\r\n/g, "\n");
+    const meta = text.match(/^export const meta = (\{[\s\S]*?^\});/m);
+    if (!meta) this.error(`No "export const meta" found in ${file}`);
+    return `export const meta = ${meta[1]};`;
+  },
+});
+
 // Writes sitemap.xml during the build from the files in src/content/articles
 const sitemap = () => ({
   name: "sitemap",
@@ -58,6 +73,7 @@ ${urls.join("\n")}
 export default defineConfig({
   plugins: [
     noAdsInDev(),
+    articleMeta(),
     sitemap(),
     react({
       babel: {

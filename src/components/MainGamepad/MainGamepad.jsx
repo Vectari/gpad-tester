@@ -31,7 +31,7 @@ import {
   Hint,
   MobileInfo,
   LoaderBox,
-  StyledLoader,
+  WaitingPad,
   ConnectInfo,
   ConnectionIcons,
 } from "./MainGamepad.styles";
@@ -171,10 +171,11 @@ export function MainGamepad({ playerNumber }) {
         <TesterSection>
           <MobileInfo />
           <LoaderBox>
-            <StyledLoader>
-              <div></div>
-              <div></div>
-            </StyledLoader>
+            {/* As big as the drawing of a connected gamepad, so Chrome measures
+                the loading time (LCP) now and not when a gamepad is connected */}
+            <WaitingPad aria-hidden="true">
+              <ControllerArt variant="ds5" />
+            </WaitingPad>
             <ConnectInfo />
             <ConnectionIcons>
               <FaUsb role="img" aria-label="USB" />

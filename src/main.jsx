@@ -15,6 +15,14 @@ import { Calibration } from "./components/Calibration/Calibration.jsx";
 import { FullTest } from "./components/FullTest/FullTest.jsx";
 // import { ErrorPage } from "./components/ErrorPage/ErrorPage.jsx";
 
+// After a new deploy an open tab may ask for files that are gone, so reload once
+window.addEventListener("vite:preloadError", () => {
+  const last = Number(sessionStorage.getItem("reloadedAt"));
+  if (Date.now() - last < 10000) return;
+  sessionStorage.setItem("reloadedAt", String(Date.now()));
+  window.location.reload();
+});
+
 const router = createBrowserRouter([
   {
     path: "/",
