@@ -175,8 +175,8 @@ export function MainPageInfo() {
         <p>
           A desktop computer or laptop gives the best results. Press{" "}
           <strong>H</strong> to clear the button history and <strong>V</strong>{" "}
-          to toggle continuous vibration. PS5 vibration is not supported on
-          Windows.
+          to toggle continuous vibration. On Windows,
+          PS5 vibration needs a USB cable.
         </p>
 
         <h2>How I Diagnose a Controller in My Repair Shop</h2>

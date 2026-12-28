@@ -119,7 +119,7 @@ const QUESTIONS = [
   },
   {
     question: "Why is there no vibration on my PS5 controller?",
-    answer: "The PS5 vibration test is not supported on Windows.",
+    answer: "On Windows the PS5 vibration test works with a USB cable, but not over Bluetooth. Connect the controller with a cable and try again.",
   },
   {
     question: "Do I need to install anything?",

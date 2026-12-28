@@ -337,3 +337,27 @@ export const SensorGrid = styled.div`
     grid-template-columns: minmax(0, 1fr);
   }
 `;
+
+export const TriggerGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 220px));
+  justify-content: center;
+  gap: 16px;
+`;
+
+export const TriggerPanel = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 10px;
+  border: 2px solid
+    ${(props) =>
+      props.$done ? Theme.connected : props.$active ? Theme.interface : "#e1e4e8"};
+  border-radius: 14px;
+  background-color: ${(props) => (props.$active ? "#f7f8fa" : Theme.white)};
+
+  > b {
+    font-size: 1.2rem;
+  }
+`;

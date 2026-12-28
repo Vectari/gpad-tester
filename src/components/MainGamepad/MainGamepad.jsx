@@ -37,6 +37,8 @@ import {
 } from "./MainGamepad.styles";
 
 const HISTORY_LIMIT = 200;
+import { isDesktopLinux } from "../../utils/os";
+
 const XBOX_KEY = "xbox-drawing";
 
 // Storage can be blocked in some browsers
@@ -332,7 +334,7 @@ export function MainGamepad({ playerNumber }) {
               <PrimaryButton onClick={() => rumble(playerNumber)}>
                 Vibrate once
               </PrimaryButton>
-              {pad.triggerRumble ? (
+              {type === "xbox" && pad.triggerRumble ? (
                 <PrimaryButton onClick={() => rumbleTriggers(playerNumber)}>
                   Trigger vibration
                 </PrimaryButton>
@@ -345,10 +347,16 @@ export function MainGamepad({ playerNumber }) {
                 />
                 Continuous (V)
               </CheckboxLabel>
-              <Hint>PS5 not supported on Windows</Hint>
+              <Hint>PS5 on Windows: vibration needs a USB cable</Hint>
+              {isDesktopLinux() && type === "xbox" && !pad.triggerRumble ? (
+                <Hint>Linux: trigger vibration may not be available</Hint>
+              ) : null}
             </Card>
 
-            <AudioRecorder />
+            {/* Xbox, DualShock 4 and PS3 controllers have no microphone */}
+            {type === "xbox" || (type === "playstation" && variant === "ds4") ? null : (
+              <AudioRecorder />
+            )}
           </Column>
         </TesterGrid>
       </TesterSection>

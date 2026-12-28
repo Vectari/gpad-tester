@@ -140,6 +140,15 @@ export const Body = styled.div`
     text-decoration: underline;
   }
 
+  pre {
+    padding: 0.7rem 1rem;
+    margin: 0.5rem 0;
+    overflow-x: auto;
+    background: #f3f4f6;
+    border-radius: 0.5rem;
+    font-size: 0.9rem;
+  }
+
   table {
     border-collapse: collapse;
     margin: 1rem 0;

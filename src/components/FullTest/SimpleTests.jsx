@@ -10,6 +10,8 @@ import {
   Note,
   Row,
   TriggerGauge,
+  TriggerGrid,
+  TriggerPanel,
   Warning,
 } from "./FullTest.styles";
 
@@ -32,11 +34,59 @@ export function UsbTest({ disconnects }) {
   );
 }
 
-export function TriggerTest({ controller }) {
-  const [side, setSide] = useState("left");
-  const [travel, setTravel] = useState([0, 0]);
+const PRESSES = 5;
+// A press counts when the trigger goes past 75% and was released before
+const PRESSED = 0.75;
+const RELEASED = 0.15;
+const TRIGGERS = [
+  { side: "left", name: "L2" },
+  { side: "right", name: "R2" },
+];
 
-  useEffect(() => controller.subscribe(({ triggers }) => setTravel(triggers)), [controller]);
+export function TriggerTest({ controller, actions }) {
+  // "auto" goes L2, then R2, then to the next test. "left" and "right" have no limit.
+  const [mode, setMode] = useState("auto");
+  const [travel, setTravel] = useState([0, 0]);
+  const [counts, setCounts] = useState([0, 0]);
+  const armedRef = useRef([false, false]);
+  const buttonsRef = useRef(controller.buttons);
+  const actionsRef = useRef(actions);
+  actionsRef.current = actions;
+
+  const complete = mode === "auto" && counts.every((count) => count >= PRESSES);
+  const side = mode !== "auto" ? mode : counts[0] < PRESSES ? "left" : complete ? null : "right";
+  const sideRef = useRef(side);
+  sideRef.current = side;
+
+  const choose = useCallback((next) => {
+    armedRef.current = [false, false];
+    setCounts([0, 0]);
+    setMode(next);
+  }, []);
+
+  useEffect(
+    () =>
+      controller.subscribe(({ triggers, buttons }) => {
+        setTravel(triggers);
+
+        // D-pad: left = L2, right = R2, down = automatic test
+        const previous = buttonsRef.current;
+        buttonsRef.current = buttons;
+        const pick = { left: "left", right: "right", down: "auto" };
+        const key = Object.keys(pick).find((name) => buttons[name] && !previous[name]);
+        if (key) choose(pick[key]);
+
+        const index = sideRef.current === "left" ? 0 : sideRef.current === "right" ? 1 : -1;
+        if (index < 0) return;
+        if (triggers[index] <= RELEASED) {
+          armedRef.current[index] = true;
+        } else if (triggers[index] >= PRESSED && armedRef.current[index]) {
+          armedRef.current[index] = false;
+          setCounts((current) => current.map((count, i) => (i === index ? count + 1 : count)));
+        }
+      }),
+    [controller, choose],
+  );
 
   useEffect(() => {
     controller.setTriggerResistance(side).catch(ignore);
@@ -48,30 +98,66 @@ export function TriggerTest({ controller }) {
     };
   }, [controller]);
 
+  useEffect(() => {
+    if (!complete) return undefined;
+    const timeout = setTimeout(() => actionsRef.current.pass(), 900);
+    return () => clearTimeout(timeout);
+  }, [complete]);
+
   return (
     <>
       <p>
-        One trigger at a time gets a strong resistance. Press L2, then switch to
-        R2 and press it.
+        {mode === "auto"
+          ? `Press L2 ${PRESSES} times, then R2 ${PRESSES} times. The test moves on by itself.`
+          : `Free test: press ${mode === "left" ? "L2" : "R2"} as long as you like.`}
       </p>
-      <Center>
-        {["L2", "R2"].map((name, i) => (
-          <TriggerGauge key={name} $active={side === (i === 0 ? "left" : "right")}>
-            <div>
-              <div style={{ height: `${travel[i] * 100}%` }} />
-            </div>
-            {name}
-          </TriggerGauge>
+
+      <TriggerGrid>
+        {TRIGGERS.map((trigger, i) => {
+          const done = mode === "auto" && counts[i] >= PRESSES;
+          return (
+            <TriggerPanel key={trigger.name} $active={side === trigger.side} $done={done}>
+              <b>{trigger.name}</b>
+              <TriggerGauge $active={side === trigger.side}>
+                <div>
+                  <div style={{ height: `${travel[i] * 100}%` }} />
+                </div>
+                {Math.round(travel[i] * 100)}%
+              </TriggerGauge>
+              {mode === "auto" ? (
+                <Dots aria-label={`${Math.min(counts[i], PRESSES)} of ${PRESSES} presses`}>
+                  {Array.from({ length: PRESSES }, (_, dot) => (
+                    <Dot key={dot} $on={dot < counts[i]} />
+                  ))}
+                </Dots>
+              ) : (
+                <small>Presses: {counts[i]}</small>
+              )}
+              <small>
+                {done ? "Done" : side === trigger.side ? "Resistance on" : "Resistance off"}
+              </small>
+            </TriggerPanel>
+          );
+        })}
+      </TriggerGrid>
+
+      <Row style={{ justifyContent: "center" }}>
+        {[
+          ["auto", `Auto ${PRESSES} + ${PRESSES}`],
+          ["left", "L2 only"],
+          ["right", "R2 only"],
+        ].map(([value, label]) => (
+          <Button
+            key={value}
+            $primary={mode === value}
+            aria-pressed={mode === value}
+            onClick={() => choose(value)}
+          >
+            {label}
+          </Button>
         ))}
-      </Center>
-      <Row>
-        <Button $primary={side === "left"} onClick={() => setSide("left")}>
-          L2
-        </Button>
-        <Button $primary={side === "right"} onClick={() => setSide("right")}>
-          R2
-        </Button>
       </Row>
+      <Note style={{ textAlign: "center" }}>D-pad: ← L2 only, → R2 only, ↓ auto.</Note>
     </>
   );
 }
@@ -214,6 +300,15 @@ export function ToneTest({ controller, target }) {
     }
   }, [controller, target]);
 
+  // R1 plays the tone, so there is no need to reach for the mouse
+  useEffect(() => {
+    let held = controller.buttons.r1;
+    return controller.subscribe(({ buttons }) => {
+      if (buttons.r1 && !held) play();
+      held = buttons.r1;
+    });
+  }, [controller, play]);
+
   useEffect(() => {
     if (target === "speaker") play();
     return () => {
@@ -231,9 +326,14 @@ export function ToneTest({ controller, target }) {
       </p>
       {error ? <Warning>{error}</Warning> : null}
       <Row>
-        <Button onClick={play}>Play tone</Button>
+        <Button onClick={play}>Play tone (R1)</Button>
       </Row>
-      {isDS4 ? <Note>DualShock 4 asks for microphone access to find its audio device.</Note> : null}
+      {isDS4 ? (
+        <>
+          <Note>DualShock 4 asks for microphone access to find its audio device.</Note>
+          <Note>The built-in speaker of the DualShock 4 cannot be tested in the browser.</Note>
+        </>
+      ) : null}
     </>
   );
 }

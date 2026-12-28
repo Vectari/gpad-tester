@@ -16,6 +16,7 @@ import {
 } from "react-icons/fa";
 import { isWebHidSupported, useSonyController } from "./useSonyController";
 import { ButtonsTest } from "./ButtonsTest";
+import { isDesktopLinux } from "../../utils/os";
 import { TrackpadTest } from "./TrackpadTest";
 import { MotionTest } from "./MotionTest";
 import { MicrophoneTest } from "./MicrophoneTest";
@@ -114,15 +115,6 @@ export function FullTest() {
     <Page>
       <Content>
         <h1>PS5 &amp; PS4 Controller Test – Full Hardware Check</h1>
-        <Note>
-          <b>Beta version.</b> This test is new and still being checked on real
-          controllers. If something does not work, please{" "}
-          <a href="mailto:gpadtester.info@gmail.com?subject=PS%20Test%20feedback">
-            let me know
-          </a>
-          .
-        </Note>
-
         {!isWebHidSupported() ? (
           <Card>
             <Warning>
@@ -141,7 +133,20 @@ export function FullTest() {
               <b>USB cable</b>, press the button and choose your controller from
               the list.
             </p>
-            {error ? <Warning>{error}</Warning> : null}
+            {error ? (
+              <Warning>
+                {isDesktopLinux()
+                  ? "The controller could not be opened on Linux. This test is supported on Windows in Google Chrome or Microsoft Edge."
+                  : error}
+              </Warning>
+            ) : null}
+            {isDesktopLinux() ? (
+              <Note>
+                Linux: this test is supported on Windows in Chrome or Edge. Linux usually blocks
+                access to the controller,{" "}
+                <Link to="/guides/gamepad-tester-windows-vs-linux">you can try to allow it</Link>.
+              </Note>
+            ) : null}
             <Row>
               <Button $primary onClick={connect}>
                 Connect controller

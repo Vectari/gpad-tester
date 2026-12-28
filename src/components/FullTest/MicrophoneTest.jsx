@@ -3,7 +3,7 @@ import { Button, Check, Meter, Note, Row, Warning } from "./FullTest.styles";
 
 const CONTROLLER_MIC = /dualsense|wireless controller/i;
 
-export function MicrophoneTest() {
+export function MicrophoneTest({ controller }) {
   const [status, setStatus] = useState("idle"); // idle, listening, recording
   const [deviceName, setDeviceName] = useState("");
   const [level, setLevel] = useState(0);
@@ -49,15 +49,21 @@ export function MicrophoneTest() {
   };
 
   const start = async () => {
+    const resources = resourcesRef.current;
+    if (resources.starting) return;
+    resources.starting = true;
     setError("");
     try {
-      const resources = resourcesRef.current;
       const stream = await openMicrophone();
       if (resources.closed) {
         stream.getTracks().forEach((track) => track.stop());
         return;
       }
       const audioContext = new AudioContext();
+      // Without a click the browser may keep the audio paused after a reload
+      const resume = () => audioContext.state === "suspended" && audioContext.resume();
+      resume();
+      window.addEventListener("pointerdown", resume, { once: true });
       const analyser = audioContext.createAnalyser();
       analyser.fftSize = 256;
       audioContext.createMediaStreamSource(stream).connect(analyser);
@@ -77,6 +83,8 @@ export function MicrophoneTest() {
       setStatus("listening");
     } catch {
       setError("The microphone could not be opened. Allow access and try again.");
+    } finally {
+      resources.starting = false;
     }
   };
 
@@ -97,13 +105,29 @@ export function MicrophoneTest() {
     setStatus("recording");
   };
 
+  // R1 does the next step: start the microphone, record, stop recording
+  const nextRef = useRef(null);
+  nextRef.current = () => {
+    if (status === "idle") start();
+    else if (status === "recording") resourcesRef.current.recorder.stop();
+    else record();
+  };
+
+  useEffect(() => {
+    let held = controller.buttons.r1;
+    return controller.subscribe(({ buttons }) => {
+      if (buttons.r1 && !held) nextRef.current();
+      held = buttons.r1;
+    });
+  }, [controller]);
+
   return (
     <>
       <p>Speak or blow gently into the microphone of the controller.</p>
       {error ? <Warning>{error}</Warning> : null}
       {status === "idle" ? (
         <Row>
-          <Button onClick={start}>Start microphone</Button>
+          <Button onClick={start}>Start microphone (R1)</Button>
         </Row>
       ) : (
         <>
@@ -115,10 +139,10 @@ export function MicrophoneTest() {
             <Check $done={heard}>Sound detected</Check>
             {status === "recording" ? (
               <Button onClick={() => resourcesRef.current.recorder.stop()}>
-                Stop recording
+                Stop recording (R1)
               </Button>
             ) : (
-              <Button onClick={record}>Record (max 30 s)</Button>
+              <Button onClick={record}>Record, max 30 s (R1)</Button>
             )}
           </Row>
           {audioURL ? <audio controls src={audioURL} /> : null}
