@@ -152,7 +152,9 @@ export const PadGraphic = styled.div`
   @media (max-width: 765px) {
     svg {
       height: auto;
-      max-height: 360px;
+      /* The tall Joy-Con drawing is lower, so it stays smaller than the
+         drawing on the waiting screen (LCP) */
+      max-height: ${({ $tall }) => ($tall ? "300px" : "360px")};
     }
   }
 `;
@@ -168,9 +170,15 @@ export const VariantSwitch = styled.div`
 
 export const ButtonsGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(9, minmax(0, 1fr));
+  /* A Joy-Con pair has 22 buttons, 11 columns keep them in two rows */
+  grid-template-columns: repeat(${({ $columns = 9 }) => $columns}, minmax(0, 1fr));
   gap: 6px;
   width: 100%;
+
+  /* Narrower tiles need smaller text, so "Capture" fits */
+  > div b {
+    font-size: ${({ $columns }) => ($columns > 9 ? "0.75rem" : null)};
+  }
 
   @media (max-width: 765px) {
     grid-template-columns: repeat(5, minmax(0, 1fr));

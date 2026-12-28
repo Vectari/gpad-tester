@@ -77,7 +77,8 @@ function Stick({ name, x, y, pressed, path }) {
   );
 }
 
-export function AxesSVG({ axes, l3Pressed, r3Pressed }) {
+// "only" is "left" or "right" for a controller with a single stick
+export function AxesSVG({ axes, l3Pressed, r3Pressed, only }) {
   const [leftX = 0, leftY = 0, rightX = 0, rightY = 0] = axes;
   const [leftPath, setLeftPath] = useState([]);
   const [rightPath, setRightPath] = useState([]);
@@ -109,25 +110,27 @@ export function AxesSVG({ axes, l3Pressed, r3Pressed }) {
   return (
     <Card>
       <CardHeader>
-        <h2>Analog sticks</h2>
+        <h2>{only ? "Analog stick" : "Analog sticks"}</h2>
         <SmallButton onClick={clearPaths}>Clear paths (P)</SmallButton>
       </CardHeader>
 
       <Sticks>
         <Stick
-          name="Left stick"
+          name={only === "right" ? "Right stick" : "Left stick"}
           x={leftX}
           y={leftY}
           pressed={l3Pressed}
           path={leftPath}
         />
-        <Stick
-          name="Right stick"
-          x={rightX}
-          y={rightY}
-          pressed={r3Pressed}
-          path={rightPath}
-        />
+        {only ? null : (
+          <Stick
+            name="Right stick"
+            x={rightX}
+            y={rightY}
+            pressed={r3Pressed}
+            path={rightPath}
+          />
+        )}
       </Sticks>
 
       <Values>
@@ -135,7 +138,7 @@ export function AxesSVG({ axes, l3Pressed, r3Pressed }) {
           const value = Math.abs(axis).toFixed(3);
           return (
             <div key={i}>
-              {AXES_LABELS[i] || `Axis ${i}`}
+              {AXES_LABELS[only === "right" ? i + 2 : i] || `Axis ${i}`}
               <b style={{ color: getColor(Number(value)) }}>{value}</b>
             </div>
           );

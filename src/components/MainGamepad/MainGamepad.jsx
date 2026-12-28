@@ -3,6 +3,7 @@ import { FaBluetoothB, FaUsb } from "react-icons/fa";
 import { AxesSVG } from "../../components/AxesSVG/AxesSVG";
 import { ControllerArt } from "../ControllerArt/ControllerArt";
 import { getXboxModel } from "../ControllerArt/getXboxModel";
+import { getNintendoModel, toDrawingState } from "../ControllerArt/nintendo";
 import { MainPageInfo } from "../MainPageInfo/MainPageInfo";
 import { AudioRecorder } from "../AudioRecorder/AudioRecorder";
 import { getButtonLabel, getGamepadType } from "./gamepadLabels";
@@ -50,13 +51,14 @@ const readXboxChoice = () => {
   }
 };
 
-const rumble = (playerNumber) => {
+// The strong motor of a Joy-Con pair is in the left one, the weak in the right
+const rumble = (playerNumber, strong = 1.0, weak = 1.0) => {
   const gamepad = navigator.getGamepads()[playerNumber];
   gamepad?.vibrationActuator?.playEffect("dual-rumble", {
     startDelay: 0,
     duration: 1000,
-    weakMagnitude: 1.0,
-    strongMagnitude: 1.0,
+    weakMagnitude: weak,
+    strongMagnitude: strong,
   });
 };
 
@@ -79,6 +81,7 @@ export function MainGamepad({ playerNumber }) {
   const historyRef = useRef(null);
   const pressedRef = useRef([]);
   const signatureRef = useRef("");
+  const idRef = useRef("");
 
   // ------------------------------- GAMEPAD POLLING
   useEffect(() => {
@@ -93,6 +96,14 @@ export function MainGamepad({ playerNumber }) {
           setButtonHistory([]);
         }
         return;
+      }
+
+      // Another controller has other button names, for example when the
+      // second Joy-Con joins the first one
+      if (gpad.id !== idRef.current) {
+        idRef.current = gpad.id;
+        pressedRef.current = [];
+        setButtonHistory([]);
       }
 
       // Add a button only at the moment it goes from released to pressed
@@ -210,6 +221,26 @@ export function MainGamepad({ playerNumber }) {
     variant = xboxModel || (xboxChoice === "xone" ? "xone" : "xseries");
   }
 
+  // Nintendo button numbers are known only with the standard mapping
+  const nintendo = type === "nintendo" ? getNintendoModel(pad.id) : null;
+  const singleJoyCon = nintendo === "left" || nintendo === "right";
+  if (nintendo) {
+    variant = {
+      pair: "joyconPair",
+      left: "joyconLeft",
+      right: "joyconRight",
+      pro: "switchpro",
+    }[nintendo];
+  }
+  const drawing = toDrawingState(
+    pad,
+    pad.mapping === "standard" ? nintendo : null,
+  );
+  const drawn = (index) => Boolean(drawing.buttons[index]?.pressed);
+  const drawnValue = (index) => drawing.buttons[index]?.value || 0;
+  const triggers =
+    nintendo === "left" ? [6] : nintendo === "right" ? [7] : [6, 7];
+
   const chooseXbox = (choice) => {
     setXboxChoice(choice);
     try {
@@ -219,7 +250,7 @@ export function MainGamepad({ playerNumber }) {
     }
   };
 
-  const [leftX = 0, leftY = 0, rightX = 0, rightY = 0] = pad.axes;
+  const [leftX = 0, leftY = 0, rightX = 0, rightY = 0] = drawing.axes;
 
   return (
     <>
@@ -234,6 +265,7 @@ export function MainGamepad({ playerNumber }) {
           {/* ------------------------------- STICKS AND TRIGGERS */}
           <Column $area="left">
             <AxesSVG
+              only={singleJoyCon ? nintendo : undefined}
               axes={pad.axes}
               l3Pressed={isPressed(10)}
               r3Pressed={isPressed(11)}
@@ -241,7 +273,7 @@ export function MainGamepad({ playerNumber }) {
 
             <Card $grow>
               <h2>Triggers</h2>
-              {[6, 7].map((index) => (
+              {triggers.map((index) => (
                 <TriggerRow key={index}>
                   <span>{getButtonLabel(index, pad)}</span>
                   <div>
@@ -250,38 +282,49 @@ export function MainGamepad({ playerNumber }) {
                   <b>{getValue(index).toFixed(2)}</b>
                 </TriggerRow>
               ))}
+              {nintendo ? <Hint>Digital buttons: only 0 or 1</Hint> : null}
             </Card>
           </Column>
 
           {/* ------------------------------- GAMEPAD AND BUTTONS */}
           <PadCard>
-            <PadGraphic>
+            <PadGraphic $tall={variant.startsWith("joycon")}>
               <ControllerArt
                 variant={variant}
                 leftX={leftX}
                 leftY={leftY}
                 rightX={rightX}
                 rightY={rightY}
-                l3Pressed={isPressed(10)}
-                r3Pressed={isPressed(11)}
-                lt={getValue(6)}
-                rt={getValue(7)}
-                lbPressed={isPressed(4)}
-                rbPressed={isPressed(5)}
-                APressed={isPressed(0)}
-                BPressed={isPressed(1)}
-                XPressed={isPressed(2)}
-                YPressed={isPressed(3)}
-                upPressed={isPressed(12)}
-                downPressed={isPressed(13)}
-                leftPressed={isPressed(14)}
-                rightPressed={isPressed(15)}
-                sharePressed={isPressed(8)}
-                optionsPressed={isPressed(9)}
-                logoPressed={isPressed(16)}
-                touchbarPressed={isPressed(17)}
+                l3Pressed={drawn(10)}
+                r3Pressed={drawn(11)}
+                lt={drawnValue(6)}
+                rt={drawnValue(7)}
+                lbPressed={drawn(4)}
+                rbPressed={drawn(5)}
+                APressed={drawn(0)}
+                BPressed={drawn(1)}
+                XPressed={drawn(2)}
+                YPressed={drawn(3)}
+                upPressed={drawn(12)}
+                downPressed={drawn(13)}
+                leftPressed={drawn(14)}
+                rightPressed={drawn(15)}
+                sharePressed={drawn(8)}
+                optionsPressed={drawn(9)}
+                logoPressed={drawn(16)}
+                touchbarPressed={drawn(17)}
+                slLeftPressed={drawn(18)}
+                srLeftPressed={drawn(19)}
+                slRightPressed={drawn(20)}
+                srRightPressed={drawn(21)}
               />
             </PadGraphic>
+
+            {singleJoyCon ? (
+              <VariantSwitch>
+                Single Joy-Con: hold it sideways, with SL and SR on top
+              </VariantSwitch>
+            ) : null}
 
             {askXboxModel ? (
               <VariantSwitch>
@@ -302,15 +345,18 @@ export function MainGamepad({ playerNumber }) {
               </VariantSwitch>
             ) : null}
 
-            <ButtonsGrid>
-              {pad.buttons.map((button, index) => (
-                <ButtonTile key={index} $value={button.value}>
-                  <b>
-                    <ButtonLabel label={getButtonLabel(index, pad)} />
-                  </b>
-                  <small>B{index}</small>
-                </ButtonTile>
-              ))}
+            <ButtonsGrid $columns={nintendo === "pair" ? 11 : 9}>
+              {pad.buttons.map((button, index) =>
+                // A single Joy-Con skips the numbers it has no buttons for
+                singleJoyCon && getButtonLabel(index, pad) === `B${index}` ? null : (
+                  <ButtonTile key={index} $value={button.value}>
+                    <b>
+                      <ButtonLabel label={getButtonLabel(index, pad)} />
+                    </b>
+                    <small>B{index}</small>
+                  </ButtonTile>
+                ),
+              )}
             </ButtonsGrid>
           </PadCard>
 
@@ -339,6 +385,16 @@ export function MainGamepad({ playerNumber }) {
               <PrimaryButton onClick={() => rumble(playerNumber)}>
                 Vibrate once
               </PrimaryButton>
+              {nintendo === "pair" ? (
+                <VariantSwitch>
+                  <SmallButton onClick={() => rumble(playerNumber, 1, 0)}>
+                    Left only
+                  </SmallButton>
+                  <SmallButton onClick={() => rumble(playerNumber, 0, 1)}>
+                    Right only
+                  </SmallButton>
+                </VariantSwitch>
+              ) : null}
               {type === "xbox" && pad.triggerRumble ? (
                 <PrimaryButton onClick={() => rumbleTriggers(playerNumber)}>
                   Trigger vibration
@@ -352,14 +408,16 @@ export function MainGamepad({ playerNumber }) {
                 />
                 Continuous (V)
               </CheckboxLabel>
-              <Hint>PS5 on Windows: vibration needs a USB cable</Hint>
+              {nintendo ? null : (
+                <Hint>PS5 on Windows: vibration needs a USB cable</Hint>
+              )}
               {isDesktopLinux() && type === "xbox" && !pad.triggerRumble ? (
                 <Hint>Linux: trigger vibration may not be available</Hint>
               ) : null}
             </Card>
 
-            {/* Xbox, DualShock 4 and PS3 controllers have no microphone */}
-            {type === "xbox" || (type === "playstation" && variant === "ds4") ? null : (
+            {/* Xbox, Nintendo, DualShock 4 and PS3 controllers have no microphone */}
+            {type === "xbox" || nintendo || (type === "playstation" && variant === "ds4") ? null : (
               <AudioRecorder />
             )}
           </Column>

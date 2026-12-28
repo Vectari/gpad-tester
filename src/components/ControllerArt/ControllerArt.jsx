@@ -6,6 +6,8 @@ import xboxOne from "./xbox-one.svg";
 import dualSenseEdge from "./dualsense-edge.svg";
 import dualSense from "./dualsense.svg";
 import dualShock4 from "./dualshock-4.svg";
+import joyCon from "./joy-con.svg";
+import switchPro from "./switch-pro.svg";
 
 const INK = "#1c1f23";
 const PRESSED = "#8b9097";
@@ -48,6 +50,9 @@ const DUALSENSE_BUTTONS = {
   left: polygon([[229, 272], [281, 272], [315, 306], [281, 340], [229, 340]]),
   right: polygon(mirror([[229, 272], [281, 272], [315, 306], [281, 340], [229, 340]], 333)),
 };
+
+const JOY_CON_L = [[403, 144], [418, 113], [445, 81], [487, 47], [537, 31], [583, 27], [606, 41], [619, 64], [564, 69], [503, 78], [456, 95], [422, 121]];
+const PRO_L = [[271, 158], [285, 128], [309, 100], [352, 76], [418, 64], [466, 64], [498, 86], [511, 95], [456, 97], [390, 107], [324, 128]];
 
 const MODELS = {
   ds5: {
@@ -142,6 +147,62 @@ const MODELS = {
   },
 };
 
+// Both Joy-Cons are on one drawing. A single one is shown with the other faded.
+const JOY_CON = {
+  image: joyCon,
+  box: [341, 9, 853, 988],
+  triggers: [[476, -135], [930, -135]],
+  buttons: {
+    lb: polygon(JOY_CON_L),
+    rb: polygon(mirror(JOY_CON_L, 767)),
+    // Keys are named after button numbers: "A" is button 0, the bottom one
+    A: circle(1017, 406, 38),
+    B: circle(1093, 330, 38),
+    X: circle(943, 331, 38),
+    Y: circle(1017, 255, 38),
+    view: circle(606, 170, 32),
+    menu: circle(929, 169, 30),
+    logo: circle(961, 742, 37),
+    share: polygon([[550, 708], [605, 708], [605, 762], [550, 762]]),
+    up: circle(515, 485, 37),
+    down: circle(516, 630, 37),
+    left: circle(441, 557, 37),
+    right: circle(590, 557, 37),
+    slLeft: pill(678, 282, 26, 88),
+    srLeft: pill(678, 634, 26, 88),
+    // The right Joy-Con is turned the other way, so its SL is the lower one
+    slRight: pill(830, 634, 26, 88),
+    srRight: pill(830, 282, 26, 88),
+  },
+  sticks: [[516, 313], [1014, 581]],
+};
+
+Object.assign(MODELS, {
+  joyconPair: { ...JOY_CON, name: "Joy-Con pair" },
+  joyconLeft: { ...JOY_CON, name: "Left Joy-Con", missing: 1 },
+  joyconRight: { ...JOY_CON, name: "Right Joy-Con", missing: 0 },
+  switchpro: {
+    name: "Switch Pro Controller",
+    image: switchPro,
+    box: [69, 43, 1397, 945],
+    triggers: [[326, -100], [1078, -100]],
+    buttons: {
+      lb: polygon(PRO_L),
+      rb: polygon(mirror(PRO_L, 767)),
+      A: circle(1132, 422, 45),
+      B: circle(1224, 334, 45),
+      X: circle(1037, 334, 45),
+      Y: circle(1132, 249, 45),
+      view: circle(617, 234, 32),
+      menu: circle(918, 234, 32),
+      logo: circle(883, 344, 30),
+      share: polygon([[628, 320], [678, 320], [678, 368], [628, 368]]),
+      ...cross(561, 515, 35, 64),
+    },
+    sticks: [[389, 328], [960, 526]],
+  },
+});
+
 // Takes the same props as the other controller drawings
 export function ControllerArt({ variant = "xseries", lt = 0, rt = 0, ...props }) {
   const model = MODELS[variant];
@@ -162,6 +223,10 @@ export function ControllerArt({ variant = "xseries", lt = 0, rt = 0, ...props })
     share: props.touchbarPressed,
     touchpad: props.touchbarPressed,
     mute: props.mutePressed,
+    slLeft: props.slLeftPressed,
+    srLeft: props.srLeftPressed,
+    slRight: props.slRightPressed,
+    srRight: props.srRightPressed,
     fnLeft: props.fnLeftPressed,
     fnRight: props.fnRightPressed,
     up: props.upPressed,
@@ -181,7 +246,7 @@ export function ControllerArt({ variant = "xseries", lt = 0, rt = 0, ...props })
         const [tx, ty] = model.triggers[i];
         const shape = `M${tx} ${ty + 150}l18 -112q6 -38 47 -38t47 38l18 112q-65 -16 -130 0Z`;
         return (
-          <g key={i} stroke={INK} strokeWidth="8" strokeLinejoin="round">
+          <g key={i} opacity={model.missing === i ? 0.2 : 1} stroke={INK} strokeWidth="8" strokeLinejoin="round">
             <path d={shape} fill="#ffffff" />
             <path d={shape} fill={INK} fillOpacity={value} />
           </g>
@@ -194,6 +259,7 @@ export function ControllerArt({ variant = "xseries", lt = 0, rt = 0, ...props })
       )}
       {sticks.map(([sx = 0, sy = 0, down], i) => {
         const [cx, cy] = model.sticks[i];
+        if (model.missing === i) return null;
         return (
           <circle
             key={i}
@@ -206,6 +272,18 @@ export function ControllerArt({ variant = "xseries", lt = 0, rt = 0, ...props })
       })}
 
       <image href={model.image} x={x} y={y} width={width} height={height} />
+
+      {/* Fade the Joy-Con which is not connected */}
+      {model.missing === undefined ? null : (
+        <rect
+          x={x + (model.missing * width) / 2}
+          y={y}
+          width={width / 2}
+          height={height}
+          fill="#ffffff"
+          fillOpacity="0.8"
+        />
+      )}
     </svg>
   );
 }

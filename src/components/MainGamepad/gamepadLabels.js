@@ -1,3 +1,5 @@
+import { getNintendoModel } from "../ControllerArt/nintendo";
+
 // Button names follow the "standard" Gamepad API mapping: the array index is the button number.
 const LABELS = {
   xbox: [
@@ -40,6 +42,27 @@ const LABELS = {
     "PS",
     "Touch",
   ],
+  // Nintendo: B is the bottom face button and A is the right one.
+  // Buttons 18-21 are SL and SR of two Joy-Cons used as a pair.
+  pair: [
+    "B", "A", "Y", "X", "L", "R", "ZL", "ZR", "−", "+", "LS", "RS",
+    "↑", "↓", "←", "→", "Home", "Capture",
+    "SL (L)", "SR (L)", "SL (R)", "SR (R)",
+  ],
+  pro: [
+    "B", "A", "Y", "X", "L", "R", "ZL", "ZR", "−", "+", "LS", "RS",
+    "↑", "↓", "←", "→", "Home", "Capture",
+  ],
+  // A single Joy-Con held sideways, named as printed on it. Empty places are
+  // numbers which that Joy-Con does not have.
+  left: [
+    "←", "↓", "↑", "→", "SL", "SR", "ZL", null, "L", "−", "LS",
+    null, null, null, null, null, "Capture",
+  ],
+  right: [
+    "A", "B", "X", "Y", "SL", "SR", null, "ZR", "R", "+", "RS",
+    null, null, null, null, null, "Home",
+  ],
 };
 
 export function getGamepadType(id = "") {
@@ -50,6 +73,9 @@ export function getGamepadType(id = "") {
   }
   if (/vendor: 045e|^045e-|xbox|xinput/.test(name)) {
     return "xbox";
+  }
+  if (getNintendoModel(name)) {
+    return "nintendo";
   }
   return "generic";
 }
@@ -67,6 +93,9 @@ export function getButtonLabel(index, pad) {
     /0ce6|0df2|dualsense/i.test(pad.id)
   ) {
     return "Create";
+  }
+  if (type === "nintendo") {
+    return LABELS[getNintendoModel(pad.id)][index] ?? fallback;
   }
   return LABELS[type]?.[index] ?? fallback;
 }
