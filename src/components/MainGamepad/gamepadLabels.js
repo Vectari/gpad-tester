@@ -53,14 +53,14 @@ const LABELS = {
     "B", "A", "Y", "X", "L", "R", "ZL", "ZR", "−", "+", "LS", "RS",
     "↑", "↓", "←", "→", "Home", "Capture",
   ],
-  // A single Joy-Con held sideways, named as printed on it. Empty places are
-  // numbers which that Joy-Con does not have.
+  // A single Joy-Con held sideways: the arrows point where they do in your
+  // hands. Empty places are numbers which that Joy-Con does not have.
   left: [
-    "←", "↓", "↑", "→", "SL", "SR", "ZL", null, "L", "−", "LS",
+    "↓", "→", "←", "↑", "SL", "SR", "ZL", null, "L", "−", "LS",
     null, null, null, null, null, "Capture",
   ],
   right: [
-    "A", "B", "X", "Y", "SL", "SR", null, "ZR", "R", "+", "RS",
+    "A", "X", "B", "Y", "SL", "SR", null, "ZR", "R", "+", "RS",
     null, null, null, null, null, "Home",
   ],
 };

@@ -147,7 +147,8 @@ const MODELS = {
   },
 };
 
-// Both Joy-Cons are on one drawing. A single one is shown with the other faded.
+// Both Joy-Cons are on one drawing. A single one is cut out of it and turned the
+// way it is held: sideways, with SL and SR on top.
 const JOY_CON = {
   image: joyCon,
   box: [341, 9, 853, 988],
@@ -179,8 +180,22 @@ const JOY_CON = {
 
 Object.assign(MODELS, {
   joyconPair: { ...JOY_CON, name: "Joy-Con pair" },
-  joyconLeft: { ...JOY_CON, name: "Left Joy-Con", missing: 1 },
-  joyconRight: { ...JOY_CON, name: "Right Joy-Con", missing: 0 },
+  joyconLeft: {
+    ...JOY_CON,
+    name: "Left Joy-Con",
+    box: [-100, 0, 1182, 364],
+    triggers: [[90, -160], null],
+    part: [350, 14, 364, 982],
+    turn: "translate(0 364) rotate(-90) translate(-350 -14)",
+  },
+  joyconRight: {
+    ...JOY_CON,
+    name: "Right Joy-Con",
+    box: [-100, 0, 1182, 364],
+    triggers: [null, [762, -160]],
+    part: [820, 14, 364, 982],
+    turn: "translate(982 0) rotate(90) translate(-820 -14)",
+  },
   switchpro: {
     name: "Switch Pro Controller",
     image: switchPro,
@@ -207,7 +222,7 @@ Object.assign(MODELS, {
 export function ControllerArt({ variant = "xseries", lt = 0, rt = 0, ...props }) {
   const model = MODELS[variant];
   const [x, y, width, height] = model.box;
-  const top = model.triggers[0][1] - 8;
+  const top = model.triggers.find(Boolean)[1] - 8;
 
   const pressed = {
     lb: props.lbPressed,
@@ -243,47 +258,52 @@ export function ControllerArt({ variant = "xseries", lt = 0, rt = 0, ...props })
   return (
     <svg viewBox={`${x} ${top} ${width} ${y + height - top}`} role="img" aria-label={model.name}>
       {[lt, rt].map((value, i) => {
+        if (!model.triggers[i]) return null;
         const [tx, ty] = model.triggers[i];
         const shape = `M${tx} ${ty + 150}l18 -112q6 -38 47 -38t47 38l18 112q-65 -16 -130 0Z`;
         return (
-          <g key={i} opacity={model.missing === i ? 0.2 : 1} stroke={INK} strokeWidth="8" strokeLinejoin="round">
+          <g key={i} stroke={INK} strokeWidth="8" strokeLinejoin="round">
             <path d={shape} fill="#ffffff" />
             <path d={shape} fill={INK} fillOpacity={value} />
           </g>
         );
       })}
 
-      {/* Highlights lie under the drawing, so its lines and letters stay visible */}
-      {Object.entries(model.buttons).map(([name, d]) =>
-        d && pressed[name] ? <path key={name} d={d} fill={PRESSED} /> : null,
-      )}
-      {sticks.map(([sx = 0, sy = 0, down], i) => {
-        const [cx, cy] = model.sticks[i];
-        if (model.missing === i) return null;
-        return (
-          <circle
-            key={i}
-            cx={cx + sx * 40}
-            cy={cy + sy * 40}
-            r="50"
-            fill={down ? INK : "#d5d8dd"}
-          />
-        );
-      })}
+      <g transform={model.turn}>
+        {/* Highlights lie under the drawing, so its lines and letters stay visible */}
+        {Object.entries(model.buttons).map(([name, d]) =>
+          d && pressed[name] ? <path key={name} d={d} fill={PRESSED} /> : null,
+        )}
+        {sticks.map(([sx = 0, sy = 0, down], i) => {
+          // A single Joy-Con has no second stick
+          if (model.part && !model.triggers[i]) return null;
+          const [cx, cy] = model.sticks[i];
+          return (
+            <circle
+              key={i}
+              cx={cx + sx * 40}
+              cy={cy + sy * 40}
+              r="50"
+              fill={down ? INK : "#d5d8dd"}
+            />
+          );
+        })}
 
-      <image href={model.image} x={x} y={y} width={width} height={height} />
-
-      {/* Fade the Joy-Con which is not connected */}
-      {model.missing === undefined ? null : (
-        <rect
-          x={x + (model.missing * width) / 2}
-          y={y}
-          width={width / 2}
-          height={height}
-          fill="#ffffff"
-          fillOpacity="0.8"
-        />
-      )}
+        {model.part ? (
+          // Only this part of the drawing is visible
+          <svg
+            x={model.part[0]}
+            y={model.part[1]}
+            width={model.part[2]}
+            height={model.part[3]}
+            viewBox={model.part.join(" ")}
+          >
+            <image href={model.image} x="341" y="9" width="853" height="988" />
+          </svg>
+        ) : (
+          <image href={model.image} x={x} y={y} width={width} height={height} />
+        )}
+      </g>
     </svg>
   );
 }

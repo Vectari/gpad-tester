@@ -9,11 +9,12 @@ export function getNintendoModel(id = "") {
   return PRODUCTS[match?.[1] || match?.[2]] || null;
 }
 
-// A single Joy-Con is read as held sideways (SL and SR on top). The drawing
-// shows it upright, so its buttons get the numbers they have on a pair.
+// A single Joy-Con is read as held sideways (SL and SR on top). Its drawing is
+// made from the upright pair and then turned, so the buttons and the stick are
+// first translated to what they are on the upright Joy-Con.
 const PAIR_INDEX = {
   left: { 0: 14, 1: 13, 2: 12, 3: 15, 4: 18, 5: 19, 6: 6, 8: 4, 9: 8, 10: 10, 16: 17 },
-  right: { 0: 1, 1: 0, 2: 3, 3: 2, 4: 20, 5: 21, 7: 7, 8: 5, 9: 9, 10: 11, 16: 16 },
+  right: { 0: 1, 1: 3, 2: 0, 3: 2, 4: 20, 5: 21, 7: 7, 8: 5, 9: 9, 10: 11, 16: 16 },
 };
 
 // Gamepad state as the upright drawing needs it

@@ -1,4 +1,4 @@
-import styled, { keyframes } from "styled-components";
+import styled from "styled-components";
 import { Theme } from "../../styles/Theme";
 
 export const TesterSection = styled.section`
@@ -316,20 +316,6 @@ export const LoaderBox = styled.div`
   }
 `;
 
-const padFade = keyframes`
-  0%,
-  19% {
-    opacity: 1;
-  }
-  25%,
-  94% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
-  }
-`;
-
 // Drawings of gamepads that slowly change into each other. The first one is a
 // little bigger than PadGraphic and the others are smaller than the first one,
 // so Chrome does not count any later drawing as the largest paint (LCP).
@@ -344,34 +330,11 @@ export const WaitingPad = styled.div`
     grid-area: 1 / 1;
     display: flex;
     justify-content: center;
-    opacity: 0;
-    animation: ${padFade} 24s linear infinite;
-  }
-
-  > div:nth-child(1) {
-    opacity: 1;
+    transition: opacity 1.5s linear;
   }
 
   > div:nth-child(n + 2) {
     transform: scale(0.94);
-  }
-
-  > div:nth-child(2) {
-    animation-delay: -18s;
-  }
-
-  > div:nth-child(3) {
-    animation-delay: -12s;
-  }
-
-  > div:nth-child(4) {
-    animation-delay: -6s;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    > div {
-      animation: none;
-    }
   }
 
   svg {
@@ -385,6 +348,18 @@ export const WaitingPad = styled.div`
       height: auto;
       max-height: 375px;
     }
+  }
+
+  /* The Joy-Con drawing is tall, it fits the height of the other drawings */
+  > div.tall {
+    position: relative;
+  }
+
+  > div.tall svg {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    max-height: none;
   }
 `;
 

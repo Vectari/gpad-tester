@@ -8,6 +8,7 @@ import { MainPageInfo } from "../MainPageInfo/MainPageInfo";
 import { AudioRecorder } from "../AudioRecorder/AudioRecorder";
 import { getButtonLabel, getGamepadType } from "./gamepadLabels";
 import { ButtonLabel } from "./ButtonLabel";
+import { WaitingPads } from "./WaitingPads";
 import { FullTestPromo } from "../FullTest/FullTestPromo";
 import {
   TesterSection,
@@ -32,7 +33,6 @@ import {
   Hint,
   MobileInfo,
   LoaderBox,
-  WaitingPad,
   ConnectInfo,
   ConnectionIcons,
 } from "./MainGamepad.styles";
@@ -184,13 +184,7 @@ export function MainGamepad({ playerNumber }) {
           <LoaderBox>
             {/* As big as the drawing of a connected gamepad, so Chrome measures
                 the loading time (LCP) now and not when a gamepad is connected */}
-            <WaitingPad aria-hidden="true">
-              {["ds5", "xseries", "ds4", "xone"].map((model) => (
-                <div key={model}>
-                  <ControllerArt variant={model} />
-                </div>
-              ))}
-            </WaitingPad>
+            <WaitingPads />
             <ConnectInfo />
             <ConnectionIcons>
               <FaUsb role="img" aria-label="USB" />
@@ -288,7 +282,7 @@ export function MainGamepad({ playerNumber }) {
 
           {/* ------------------------------- GAMEPAD AND BUTTONS */}
           <PadCard>
-            <PadGraphic $tall={variant.startsWith("joycon")}>
+            <PadGraphic $tall={variant === "joyconPair"}>
               <ControllerArt
                 variant={variant}
                 leftX={leftX}
