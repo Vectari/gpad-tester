@@ -21,6 +21,7 @@ import { TrackpadTest } from "./TrackpadTest";
 import { MotionTest } from "./MotionTest";
 import { MicrophoneTest } from "./MicrophoneTest";
 import { CopyResult } from "./CopyResult";
+import { BatteryInfo } from "./BatteryInfo";
 import { LightsTest, ToneTest, TriggerTest, UsbTest, VibrationTest } from "./SimpleTests";
 import {
   Page,
@@ -169,6 +170,7 @@ export function FullTest() {
             <Layout>
               <Card>
                 <b>{controller.name}</b>
+                <BatteryInfo controller={controller} />
                 <StepList>
                   {tests.map((test) => (
                     <li key={test.id}>

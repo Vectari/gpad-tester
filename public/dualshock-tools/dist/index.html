@@ -32,6 +32,82 @@
       crossorigin="anonymous"
     ></script>
 
+    <style>
+      /* GPadTester: a more compact layout. Looks only, the tool itself is unchanged.
+         To get the original look back, remove this <style> block */
+
+      /* "Connected to", battery and Disconnect in one line */
+      #onlinebar:not([style*="none"]) {
+        flex-direction: row !important;
+        align-items: center;
+        gap: 12px;
+        padding-block: 4px !important;
+      }
+      #onlinebar > .row {
+        flex: 1;
+        align-items: center;
+      }
+      #onlinebar p {
+        margin: 0;
+      }
+      #onlinebar > br {
+        display: none;
+      }
+
+      /* Controller info */
+      #controller-content .col-md-6 > br {
+        display: none;
+      }
+      #controller-content .card-header {
+        padding: 4px 12px;
+      }
+      #fwinfo {
+        margin-bottom: 0;
+      }
+      #fwinfo > * {
+        margin-bottom: 0;
+      }
+      #controller-content .card-body {
+        padding: 8px 12px;
+      }
+      #controller-content .card-body > .btn {
+        margin-bottom: 0 !important;
+      }
+
+      /* Calibration buttons side by side instead of one under another */
+      #controller-content .col-md-6 > .vstack {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px !important;
+        padding: 0 !important;
+      }
+      #controller-content .col-md-6 > .vstack > .ds-btn {
+        padding: 6px 8px;
+      }
+      #controller-content .col-md-6 > .vstack > hr {
+        display: none;
+      }
+      #controller-content .col-md-6 > .vstack > .card {
+        grid-column: 1 / -1;
+      }
+
+      /* Joystick info */
+      #stickCanvas {
+        display: block;
+        margin: 2px auto 0;
+      }
+      #controller-content pre {
+        margin-bottom: 2px;
+      }
+      #controller-content .btn-group {
+        margin-bottom: 6px !important;
+      }
+
+      .container-fluid.fixed-bottom {
+        bottom: 8px !important;
+      }
+    </style>
+
     <meta http-equiv="Permissions-Policy" content="interest-cohort=()" />
     <script type="module" src="./app.js"></script>
 
@@ -312,25 +388,5 @@
       </div>
     </div>
 
-    <!-- Fixed Footer -->
-    <footer class="fixed-bottom bg-body-tertiary border-top">
-      <div class="container">
-        <div
-          class="d-flex flex-column flex-sm-row justify-content-between py-3"
-          id="footbody"
-        >
-          <p class="mb-0">
-            This part of the application is based on the repository
-            <a
-              href="https://github.com/dualshock-tools/dualshock-tools.github.io"
-              target="_blank"
-              >dualshock-tools.github.io</a
-            >
-            (version 2.17, retrieved on October 8, 2025), originally licensed
-            under the MIT License © 2024 the_al.
-          </p>
-        </div>
-      </div>
-    </footer>
   </body>
 </html>

@@ -127,6 +127,23 @@ function parseBatteryLow(data, model, offset) {
   return value >> 4 === 0 && level === 0;
 }
 
+// The controller reports the level in steps of 10%
+function parseBattery(data, model, offset) {
+  const value = data.getUint8(offset);
+  const level = value & 0x0f;
+  const percent = Math.min(level * 10 + 5, 100);
+  if (model === "DS4") {
+    const cable = (value >> 4) & 1;
+    if (!cable) return { percent, state: "discharging" };
+    if (level <= 10) return { percent, state: "charging" };
+    return level === 11 ? { percent: 100, state: "full" } : { state: "error" };
+  }
+  const status = value >> 4;
+  if (status === 0) return { percent, state: "discharging" };
+  if (status === 1) return { percent, state: "charging" };
+  return status === 2 ? { percent: 100, state: "full" } : { state: "error" };
+}
+
 // ------------------------------- CONTROLLER
 export class SonyController {
   constructor(device) {
@@ -168,6 +185,7 @@ export class SonyController {
           ...parseAnalog(data, layout),
           touch: parseTouch(data, layout.touch),
           imu: parseImu(data, layout.imu),
+          battery: parseBattery(data, this.model, layout.battery),
           batteryLow: parseBatteryLow(data, this.model, layout.battery),
         };
         this.listeners.forEach((listener) => listener(sample));
@@ -272,8 +290,27 @@ export class SonyController {
     return this.device.sendFeatureReport(0x80, payload);
   }
 
+  // DualSense only: battery voltage in volts, read with a factory test command.
+  // Returns null if the controller does not answer.
+  async readVoltage() {
+    // The test tone uses the same command channel
+    if (this.model === "DS4" || this.tonePlaying) return null;
+    await this.sendCommand([4, 3]);
+    for (let attempt = 0; attempt < 10; attempt++) {
+      const reply = await this.device.receiveFeatureReport(0x81);
+      // report id, device 4 (analog data), action 3 (battery), status 2 (done)
+      if ([0x81, 4, 3, 2].every((byte, i) => reply.getUint8(i) === byte)) {
+        const millivolts = reply.getUint16(4, true);
+        return millivolts > 2500 && millivolts < 4600 ? millivolts / 1000 : null;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    return null;
+  }
+
   // DualSense only: the built-in test tone of the controller
   async playTone(target) {
+    this.tonePlaying = true;
     await this.send({ headphoneVolume: 55, speakerVolume: 85 }, 0xb0);
     if (target === "headphones") {
       await this.sendCommand([6, 4, 0, 0, 0, 0, 4, 0, 6]);
@@ -284,6 +321,7 @@ export class SonyController {
   }
 
   async stopTone() {
+    this.tonePlaying = false;
     await this.sendCommand([6, 2, 0, 1, 0]);
     await this.send({ speakerVolume: 0 }, 0xa0);
   }

@@ -5,11 +5,15 @@ import { Card, Content, Note, Page, Warning } from "../FullTest/FullTest.styles"
 // The calibration tool itself is a separate build in public/dualshock-tools
 const Tool = styled.iframe`
   width: 100%;
-  height: 85vh;
-  min-height: 600px;
+  /* Matches the compact layout of the tool (style in dist/index.html) */
+  height: 520px;
   border: 1px solid #e1e4e8;
   border-radius: 14px;
   background-color: #ffffff;
+
+  @media (max-width: 800px) {
+    height: 800px;
+  }
 `;
 
 const Text = styled(Card)`
@@ -151,7 +155,11 @@ export function Calibration() {
             >
               dualshock-tools
             </a>{" "}
-            (MIT License © 2024 the_al).
+            (
+            <a href="/third-party-licenses.txt" target="_blank" rel="noreferrer">
+              MIT License
+            </a>{" "}
+            © 2024 the_al).
           </Note>
         </Text>
       </Content>
