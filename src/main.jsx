@@ -13,7 +13,6 @@ import { PlayerFour } from "./views/PlayerFour/PlayerFour.jsx";
 import { About } from "./components/About/About.jsx";
 import { Calibration } from "./components/Calibration/Calibration.jsx";
 import { FullTest } from "./components/FullTest/FullTest.jsx";
-// import { ErrorPage } from "./components/ErrorPage/ErrorPage.jsx";
 
 // After a new deploy an open tab may ask for files that are gone, so reload once
 window.addEventListener("vite:preloadError", () => {
@@ -27,7 +26,6 @@ const router = createBrowserRouter([
   {
     path: "/",
     element: <App />,
-    // errorElement: <ErrorPage />,
     children: [
       {
         index: true,

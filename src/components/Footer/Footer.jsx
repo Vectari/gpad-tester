@@ -1,25 +1,15 @@
 import styled from "styled-components";
 
-const StyledFooterWrapper = styled.div`
+const StyledFooter = styled.footer`
   width: 100%;
-  height: 50px;
-
-  background-color: black;
-  color: white;
-
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-  position: sticky;
-  bottom: 0;
-  /* bottom: 100px; */
+  padding: 16px;
+  font-size: 0.8rem;
+  text-align: center;
+  color: #5b616b;
+  border-top: 1px solid #e1e4e8;
 `;
 
+// The version is set by vite.config.js from the last commit
 export function Footer() {
-  return (
-    <StyledFooterWrapper>
-      <p>Copyright 2024</p>
-    </StyledFooterWrapper>
-  );
+  return <StyledFooter>GPadTester.com · Version {__APP_VERSION__}</StyledFooter>;
 }

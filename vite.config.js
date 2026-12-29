@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
@@ -69,8 +70,22 @@ ${urls.join("\n")}
   },
 });
 
+// Date and number of the last commit, shown in the footer. On your own computer
+// "+" means that some files are changed and not committed yet
+const appVersion = () => {
+  try {
+    const git = (...args) => execFileSync("git", args).toString().trim();
+    const version = git("log", "-1", "--format=%cs (%h)");
+    const changed = !process.env.NETLIFY && git("status", "--porcelain") !== "";
+    return changed ? `${version} +` : version;
+  } catch {
+    return new Date().toISOString().slice(0, 10);
+  }
+};
+
 // https://vitejs.dev/config/
 export default defineConfig({
+  define: { __APP_VERSION__: JSON.stringify(appVersion()) },
   plugins: [
     noAdsInDev(),
     articleMeta(),

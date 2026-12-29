@@ -1,213 +1,160 @@
+import { Link } from "react-router-dom";
 import styled from "styled-components";
-import { Theme } from "../../styles/Theme";
-import {
-  StyledMainPageWrapper,
-  StyledMainPageInfo,
-} from "../MainPageInfo/MainPageInfo";
+import { Card, Content, Note, Page, Warning } from "../FullTest/FullTest.styles";
 
-const StyledWrapper = styled.div`
-  background: "#FFF";
-  width: 60%;
+// The calibration tool itself is a separate build in public/dualshock-tools
+const Tool = styled.iframe`
+  width: 100%;
   height: 85vh;
-  margin-top: 0.5rem;
-  border: 1px solid ${Theme.interface};
-  border-radius: 0.5rem;
+  min-height: 600px;
+  border: 1px solid #e1e4e8;
+  border-radius: 14px;
+  background-color: #ffffff;
+`;
+
+const Text = styled(Card)`
+  h2 {
+    font-size: 1.25rem;
+  }
+
+  ol,
+  ul {
+    padding-left: 1.4rem;
+  }
+
+  ol li {
+    list-style: decimal;
+  }
+
+  ul li {
+    list-style: disc;
+  }
 `;
 
 export function Calibration() {
   return (
-    <>
-      <StyledWrapper>
-        <iframe
-          loading="lazy"
-          src="/dualshock-tools/dist/index.html"
-          title="WebHID Calibration"
-          style={{
-            width: "100%",
-            height: "100%",
-            border: "none",
-            background: "transparent",
-            borderRadius: "0.5rem",
-          }}
-        />
-      </StyledWrapper>
+    <Page>
+      <Content>
+        <h1>PS5 &amp; PS4 Controller Stick Calibration</h1>
+        <p>
+          Set the stick center and range of a DualShock 4, DualSense or DualSense
+          Edge in your browser. You need Windows, Google Chrome or Microsoft Edge
+          and a <b>USB cable</b>. Nothing to install.
+        </p>
+        <Warning>
+          Charge the controller first and keep its battery connected. If the
+          battery dies during calibration, the controller can be damaged for
+          good. Use the tool at your own risk.
+        </Warning>
 
-      <StyledMainPageWrapper>
-        <StyledMainPageInfo>
-          <a
-            className="ps5_edge_guide"
-            target="_blank"
-            href="/guides/dualsense-edge-stick-replacement"
-          >
-            GUIDE HERE: PS5 Edge Gamepad analog replacement and calibration:
-            HALLA, TMR, original
-          </a>
-          <h1>Gamepad Analog Stick Calibration</h1>
+        <Tool src="/dualshock-tools/dist/index.html" title="WebHID Calibration" />
+
+        <Text>
+          <h2>How to calibrate the analog sticks</h2>
+          <ol>
+            <li>
+              Connect the controller with a USB cable, press <b>Connect</b> and
+              choose it from the list.
+            </li>
+            <li>
+              Press <b>Calibrate stick center</b> and follow the four steps: move
+              both sticks into a corner and release them. Once it is running, do
+              not close the page or unplug the controller.
+            </li>
+            <li>
+              Press <b>Calibrate stick range</b>, rotate both sticks slowly over
+              the whole range and press <b>Done</b>.
+            </li>
+            <li>
+              Check the result with <b>Check circularity</b> or in the{" "}
+              <Link to="/">gamepad tester</Link>.
+            </li>
+            <li>
+              If the sticks behave as they should, press{" "}
+              <b>Save changes permanently</b>.
+            </li>
+          </ol>
+        </Text>
+
+        <Text>
+          <h2>DualSense Edge</h2>
           <p>
-            <a href="/ps-controller-test">
-              Run the full PS5 and PS4 controller hardware test
-            </a>
+            Calibration of DualSense Edge stick modules is experimental. They
+            cannot be calibrated by software alone: storing a calibration in the
+            memory of a module needs a hardware modification, which is only for
+            advanced users. The tool explains it when you connect an Edge.
           </p>
-          <article>
-            <strong>Note:</strong> Calibration works{" "}
-            <strong>only on Windows systems</strong> and in browsers that
-            support the <em>HID (Human Interface Device)</em> API — such as{" "}
-            <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong>{" "}
-            (Chromium-based).
-            <br />
-            <br />
-            Welcome to the <strong>Gamepad Calibration Tool</strong> — a
-            browser-based solution for <strong>PS4 DualShock</strong>,{" "}
-            <strong>PS5 DualSense</strong> and <strong>PS5 Edge</strong>{" "}
-            controller calibration. Whether you’ve replaced your analog sticks
-            or noticed inconsistent movement, this process helps restore{" "}
-            <strong>precise and responsive control</strong>.
-            <br />
-            <br />
-            Our <strong>Calibration Wizard</strong> guides you step by step —
-            simply follow on-screen instructions to complete setup. No software
-            installation required.
-          </article>
-        </StyledMainPageInfo>
-
-        <StyledMainPageInfo>
-          <p className="h2_styles">What Does Analog Stick Calibration Do?</p>
-          <article>
-            Over time, analog sticks can develop <em>drift</em>,{" "}
-            <em>uneven movement</em>, or <em>incorrect centering</em>, often due
-            to wear or mismatched replacement parts.
-            <br />
-            <br />
-            Calibration allows you to:
-            <ul>
-              <li>
-                - <strong>Set the correct zero point</strong> — ensures the
-                stick truly rests in the center when untouched.
-              </li>
-              <li>
-                - <strong>Define maximum travel limits</strong> — adjust how far
-                the analog moves in each direction.
-              </li>
-              <li>
-                - <strong>Minimize deviations</strong> in new or replacement
-                analogs.
-              </li>
-              <li>
-                - Ensure the analog’s{" "}
-                <strong>motion range forms a perfect circle</strong>, providing
-                accurate input in all directions.
-              </li>
-            </ul>
-            Calibration can significantly improve centering and correct input
-            mapping, and it can reduce apparent movement issues caused by
-            incorrect sensor ranges or software offsets.{" "}
-            <strong>
-              However — true analog stick drift is a hardware fault (wear, dirt,
-              or failing sensors)
-            </strong>{" "}
-            and usually requires cleaning or replacement of the joystick module.
-            Calibration is an important diagnostic and adjustment step, but it
-            does not repair worn hardware.
-          </article>
-        </StyledMainPageInfo>
-
-        <StyledMainPageInfo>
-          <p className="h2_styles">Supported Controllers and Analog Types</p>
-          <article>
-            Our calibration tool supports all major PlayStation controller
-            models and sensor types:
-            <ul>
-              <li>- PS4 DualShock analogs</li>
-              <li>- PS5 DualSense analogs</li>
-              <li>- PS5 Edge controllers</li>
-              <li>- Hall Effect analog sticks</li>
-              <li>- TMR (Tunnel Magneto-Resistance) analog sticks</li>
-            </ul>
-            Whether you’re using genuine Sony parts, upgraded Hall sensors, or
-            next-gen TMR analogs, the calibration wizard ensures every type is
-            properly aligned and responsive. Remember: calibration optimizes
-            sensor mapping — it reduces software/offset issues but cannot repair
-            mechanical wear that causes persistent drift.
-          </article>
-        </StyledMainPageInfo>
-
-        <StyledMainPageInfo>
-          <p className="h2_styles">What Are Hall Effect Analogs?</p>
-          <article>
-            <strong>Hall Effect analogs</strong> use{" "}
-            <strong>magnetic sensors</strong> instead of traditional resistive
-            potentiometers. Because they have no physical contact between moving
-            parts, they greatly reduce wear and are far less prone to developing
-            drift compared to contact potentiometers.
-            <br />
-            <br />
-            <strong>Advantages of Hall Effect analogs:</strong>
-            <ul>
-              <li>- Much lower risk of stick drift over time</li>
-              <li>- Longer lifespan due to no friction</li>
-              <li>- Smoother and more consistent movement</li>
-              <li>
-                - Excellent for players who demand precision and durability
-              </li>
-            </ul>
-            While Hall sensors are much more resistant to drift, if you still
-            notice persistent movement when the stick is idle, that indicates a
-            hardware issue that may require cleaning or replacement —
-            calibration alone may not solve it.
-          </article>
-        </StyledMainPageInfo>
-
-        <StyledMainPageInfo>
-          <p className="h2_styles">
-            What Are TMR (Tunnel Magneto-Resistance) Analogs?
+          <p>
+            <Link to="/guides/dualsense-edge-stick-replacement">
+              Guide: DualSense Edge stick replacement
+            </Link>
           </p>
-          <article>
-            <strong>TMR analogs</strong> use{" "}
-            <strong>tunnel magneto-resistance sensors</strong> to detect stick
-            movement. Like Hall sensors, they work magnetically, avoiding
-            mechanical wear, and often offer even greater precision and lower
-            noise.
-            <br />
-            <br />
-            <strong>Benefits of TMR analogs:</strong>
-            <ul>
-              <li>- Extreme sensitivity and accuracy</li>
-              <li>- Low noise and stable output</li>
-              <li>- Ideal for competitive or custom-modded controllers</li>
-            </ul>
-            TMR sensors are highly resistant to conventional drift problems, but
-            if you observe constant unintended input, treat it as a hardware
-            fault — cleaning or replacing the analog module is typically
-            required.
-          </article>
-        </StyledMainPageInfo>
+        </Text>
 
-        <StyledMainPageInfo>
-          <p className="h2_styles">Easy Calibration Wizard – Step by Step</p>
-          <article>
-            The <strong>Calibration Wizard</strong> makes the entire process
-            simple:
-            <ol>
-              <li>1. Connect your controller via USB.</li>
-              <li>
-                2. Open this page in Chrome, Edge, or another HID-compatible
-                browser.
-              </li>
-              <li>
-                3. Follow on-screen guidance to adjust and confirm each axis.
-              </li>
-              <li>4. Save your calibration for ideal analog behavior.</li>
-            </ol>
-            <br />
-            The wizard will help you set the center point and the maximum
-            deviations so your analog stick’s movement draws a near-perfect
-            circle. This improves accuracy and fixes miscalibration issues — but
-            if drift persists after calibration, it is likely a hardware problem
-            and you should consider cleaning the module or replacing the analog
-            sticks.
-          </article>
-        </StyledMainPageInfo>
-      </StyledMainPageWrapper>
-    </>
+        <Text>
+          <h2>What calibration can and cannot fix</h2>
+          <p>
+            Calibration tells the controller where the center of a stick is and
+            how far it travels. It helps when:
+          </p>
+          <ul>
+            <li>a new stick does not rest in the center,</li>
+            <li>a stick does not reach the full range in some direction,</li>
+            <li>the movement does not draw a round circle.</li>
+          </ul>
+          <p>
+            It does not repair a worn or dirty stick. If the drift comes back or
+            the value jumps while you do not touch the stick, the module needs
+            cleaning or replacement.
+          </p>
+          <ul>
+            <li>
+              <Link to="/guides/ps5-controller-stick-drift">
+                PS5 controller stick drift
+              </Link>
+            </li>
+            <li>
+              <Link to="/guides/ps5-analog-stick-replacement">
+                PS5 analog stick replacement
+              </Link>
+            </li>
+          </ul>
+        </Text>
+
+        <Text>
+          <h2>Hall Effect and TMR sticks</h2>
+          <p>
+            Hall Effect and TMR (tunnel magneto-resistance) sticks sense movement
+            with magnets instead of the contacts of a potentiometer, so they wear
+            much less and are far less prone to drift. After installing them,
+            calibrate the center and the range, because a new module rarely
+            matches the previous one exactly.
+          </p>
+        </Text>
+
+        <Text>
+          <h2>Test the rest of the controller</h2>
+          <p>
+            The <Link to="/ps-controller-test">full PS5 and PS4 test</Link>{" "}
+            checks buttons, touchpad, motion sensors, vibration, lights and more.
+          </p>
+          <Note>
+            Calibration on Linux does not work out of the box, see{" "}
+            <Link to="/guides/gamepad-tester-windows-vs-linux">
+              Windows vs Linux
+            </Link>
+            . The tool is based on{" "}
+            <a
+              href="https://github.com/dualshock-tools/dualshock-tools.github.io"
+              target="_blank"
+              rel="noreferrer"
+            >
+              dualshock-tools
+            </a>{" "}
+            (MIT License © 2024 the_al).
+          </Note>
+        </Text>
+      </Content>
+    </Page>
   );
 }

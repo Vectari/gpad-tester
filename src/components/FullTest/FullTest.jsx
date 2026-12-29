@@ -20,6 +20,7 @@ import { isDesktopLinux } from "../../utils/os";
 import { TrackpadTest } from "./TrackpadTest";
 import { MotionTest } from "./MotionTest";
 import { MicrophoneTest } from "./MicrophoneTest";
+import { CopyResult } from "./CopyResult";
 import { LightsTest, ToneTest, TriggerTest, UsbTest, VibrationTest } from "./SimpleTests";
 import {
   Page,
@@ -245,6 +246,7 @@ export function FullTest() {
                     <Button $primary onClick={restart}>
                       Test again
                     </Button>
+                    <CopyResult name={controller.name} tests={tests} results={results} />
                   </Row>
                 </Card>
               )}
@@ -265,6 +267,34 @@ export function FullTest() {
             For analog sticks and stick drift use the{" "}
             <Link to="/">gamepad tester</Link>. To correct the stick center and
             range, see <Link to="/calibration">calibration</Link>.
+          </p>
+          <h2>How to use it</h2>
+          <p>
+            Each part gets its own step. Mark it as passed or failed with the
+            mouse or with the controller: □ pass, ✕ fail, ○ skip, △ back. In the
+            button test hold one of them instead of pressing it. At the end you
+            get a summary, which you can copy and keep as a note of a purchase or
+            a repair.
+          </p>
+          <p>
+            DualShock 4 has no adaptive triggers and no microphone, and its
+            built-in speaker cannot be tested in the browser, so these steps are
+            not shown for it.
+          </p>
+
+          <h2>Something failed on a DualSense?</h2>
+          <p>
+            <Link to="/guides/ps5-controller-buttons-not-working">
+              Buttons not working
+            </Link>
+            {" · "}
+            <Link to="/guides/ps5-controller-usb-c-diode-test">
+              USB-C port diode test
+            </Link>
+            {" · "}
+            <Link to="/guides/ps5-controller-usb-c-replacement">
+              USB-C port replacement
+            </Link>
           </p>
           <Note>
             Nothing is saved on the controller. Controller communication is based
