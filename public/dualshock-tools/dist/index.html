@@ -388,5 +388,144 @@
       </div>
     </div>
 
+    <script>
+      // GPadTester: controller shortcuts, so calibration does not need the mouse.
+      // It only reads the pad and clicks the buttons of the tool.
+      // Remove this <script> block to turn the shortcuts off.
+      (() => {
+        const CROSS = 0, SQUARE = 2, TRIANGLE = 3;
+        const CORNER = 0.6;  // how far a stick has to go on both axes
+        const CENTER = 0.35; // a released stick has to be this close to the middle
+        const STILL = 0.04;  // and has to move less than this
+        const WAIT = 1000;   // ms
+        // direction of the corner asked for in steps 2-5 of the center calibration
+        const CORNERS = { 2: [-1, -1], 3: [1, -1], 4: [-1, 1], 5: [1, 1] };
+
+        const $ = (selector) => document.querySelector(selector);
+        const was = {};
+        const held = {};
+        let step = null, reached = [false, false], rest = null, rangeSince = 0;
+
+        function hint(parent, id, text) {
+          if (!parent) return;
+          let box = document.getElementById(id);
+          if (!box) {
+            box = document.createElement("div");
+            box.id = id;
+            box.className = "small text-muted me-auto";
+            box.style.gridColumn = "1 / -1";
+            box.style.flex = "1";
+            parent.prepend(box);
+          }
+          if (box.textContent !== text) box.textContent = text;
+        }
+
+        // true once, when the button goes down
+        function pressed(pad, index) {
+          const down = pad.buttons[index].pressed;
+          const edge = down && !was[index];
+          was[index] = down;
+          return edge;
+        }
+
+        // true once, after the button has been held for a second
+        function heldLong(index, edge, pad, now) {
+          if (edge) held[index] = now;
+          if (!pad.buttons[index].pressed) held[index] = null;
+          if (held[index] && now - held[index] >= WAIT) {
+            held[index] = null;
+            return true;
+          }
+          return false;
+        }
+
+        function centerCalibration(pad, now, cross) {
+          const next = $("#calibNext");
+          const current = Number($("#calibCenterModal .list-group .active")?.id.split("-")[1]);
+          if (current !== step) {
+            step = current;
+            reached = [false, false];
+            rest = null;
+          }
+          const footer = next.parentElement;
+          const say = (text) => hint(footer, "pad-hint-center", text);
+          const corner = CORNERS[current];
+
+          if (current === 1) {
+            say("Controller: press ✕ to start. The next four steps then continue automatically.");
+          } else if (current === 6) {
+            say("Controller: press ✕ to close, then save the changes with the mouse.");
+          } else if (corner && !(reached[0] && reached[1])) {
+            say("Automatic: move both sticks to this corner and release them, the next step starts by itself. After doing it you can also press ✕.");
+          }
+          if (!pad || next.disabled) return;
+          if (cross) return next.click();
+          if (!corner) return;
+
+          const sticks = [pad.axes.slice(0, 2), pad.axes.slice(2, 4)];
+          sticks.forEach(([x, y], i) => {
+            if (x * corner[0] > CORNER && y * corner[1] > CORNER) reached[i] = true;
+          });
+          if (!reached[0] || !reached[1]) return;
+          const centered = sticks.every(([x, y]) => Math.hypot(x, y) < CENTER);
+          const moved = rest && pad.axes.slice(0, 4).some((v, i) => Math.abs(v - rest.axes[i]) > STILL);
+          if (!centered) rest = null;
+          else if (!rest || moved) rest = { axes: pad.axes.slice(0, 4), since: now };
+          say("Corner done ✓ Release the sticks: the next step starts in a second, or press ✕.");
+          if (rest && now - rest.since >= WAIT) {
+            rest = null;
+            reached = [false, false];
+            next.click();
+          }
+        }
+
+        function loop(now) {
+          requestAnimationFrame(loop);
+          if (!$("#onlinebar")?.offsetParent) return;
+          // the browser shows the pad only after a button or a stick has been used
+          const pad = [...navigator.getGamepads()].find(
+            (p) => p && p.mapping === "standard" && /054c/i.test(p.id),
+          );
+          const cross = !!pad && pressed(pad, CROSS);
+          const square = !!pad && pressed(pad, SQUARE);
+          const triangle = !!pad && pressed(pad, TRIANGLE);
+          const modal = $(".modal.show");
+
+          if (modal) held[SQUARE] = held[TRIANGLE] = null;
+
+          if (modal?.id === "calibCenterModal") return centerCalibration(pad, now, cross);
+          step = null;
+
+          if (modal?.id === "rangeModal") {
+            rangeSince ||= now;
+            hint(
+              modal.querySelector(".modal-footer"),
+              "pad-hint-range",
+              "Not automatic: when the sticks have covered the whole range, press ✕ to finish.",
+            );
+            // the tool starts sampling one second after the window opens
+            if (cross && now - rangeSince > 2000) {
+              modal.querySelector(".modal-footer button").click();
+            }
+            return;
+          }
+          rangeSince = 0;
+          if (modal) return;
+
+          const center = $('[onclick="calibrate_stick_centers()"]');
+          hint(
+            center?.parentElement,
+            "pad-hint-main",
+            "Controller: hold □ for center, hold △ for range",
+          );
+          if (!pad) return;
+          // holding, not pressing: center calibration cannot be cancelled
+          if (heldLong(SQUARE, square, pad, now)) center?.click();
+          if (heldLong(TRIANGLE, triangle, pad, now)) $('[onclick="calibrate_range()"]')?.click();
+        }
+
+        requestAnimationFrame(loop);
+      })();
+    </script>
   </body>
 </html>
