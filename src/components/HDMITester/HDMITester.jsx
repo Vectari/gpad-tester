@@ -53,7 +53,7 @@ const PinRow = styled.div`
   }
 
   .value {
-    /* margin-left: 5px; */
+    margin-left: 6px;
     color: ${({ valueColor }) => valueColor};
     /* text-align: left; */
     flex: 1;

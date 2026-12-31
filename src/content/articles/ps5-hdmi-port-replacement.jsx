@@ -1,9 +1,14 @@
+import { Link } from "react-router-dom";
 import { Section, Photos, Note, Testers, Tester } from "../../components/Articles/blocks";
 import { HDMI_PS5_FAT } from "../../components/HDMITester/HDMI_PS5_FAT";
 import { HDMI_PS5_PRO } from "../../components/HDMITester/HDMI_PS5_PRO";
 import photo1 from "../photos/ps5-hdmi-1.webp";
 import photo2 from "../photos/ps5-hdmi-2.webp";
 import photo3 from "../photos/ps5-hdmi-3.webp";
+import capacitor1 from "../photos/ps5-hdmi-capacitor-1.webp";
+import capacitor2 from "../photos/ps5-hdmi-capacitor-2.webp";
+import capacitor3 from "../photos/ps5-hdmi-capacitor-3.webp";
+import capacitorBoard from "../photos/ps5-hdmi-capacitor-board.webp";
 
 export const meta = {
   title: "PS5 HDMI Port Not Working: Diagnosis and Replacement",
@@ -14,6 +19,7 @@ export const meta = {
   platforms: ["playstation"],
   appliesTo: ["PS5", "PS5 Slim", "PS5 Pro"],
   date: "2025-09-10",
+  updated: "2026-12-31",
   difficulty: "Advanced",
   tools: ["Hot air station", "Board preheater", "Flux and solder", "HDMI diode tester and multimeter"],
   parts: ["HDMI port"],
@@ -46,6 +52,7 @@ export default function Article() {
           <li>Visible mechanical damage inside the port</li>
           <li>Signal appears/disappears when moving the cable</li>
           <li>No video or audio output at all</li>
+          <li>Port pushed into the console after a hit on the plug</li>
         </ul>
       </Section>
 
@@ -56,6 +63,10 @@ export default function Article() {
           <li>Confirm controller input works.</li>
           <li>Perform a diode test – compare readings with reference values below.</li>
         </ol>
+        <p>
+          Readings for other consoles are in the{" "}
+          <Link to="/guides/console-hdmi-diode-test">HDMI diode test</Link>.
+        </p>
         <Testers>
           <HDMI_PS5_FAT />
           <HDMI_PS5_PRO />
@@ -70,8 +81,19 @@ export default function Article() {
           <li>Carefully remove the HDMI port.</li>
           <li>Watch out for nearby SMD components — they are easy to move or damage.</li>
           <li>Clean pads thoroughly.</li>
+          <li>Tin the pins of the new port, so it takes solder more easily.</li>
           <li>Align and solder the new HDMI port.</li>
+          <li>Solder the HDMI capacitor back if it is missing (see below).</li>
         </ol>
+      </Section>
+
+      <Section title="Missing HDMI capacitor">
+        <p>
+          A port that was pushed in can tear a small ceramic capacitor off the board:{" "}
+          <strong>100 nF, 10 V, X5R, size 0201</strong>. It has never come off during my own HDMI
+          replacements, but more than once I had to add it after someone else's work, so it is worth
+          having a few spares. Fit the new HDMI port first and solder the capacitor afterwards.
+        </p>
       </Section>
 
       <Section title="Testing after repair">
@@ -91,6 +113,10 @@ export default function Article() {
           [photo1, "PS5 HDMI port damage example"],
           [photo2, "PS5 HDMI port replacement process"],
           [photo3, "PS5 motherboard HDMI repair"],
+          [capacitorBoard, "PS5 HDMI pads cleaned, port removed"],
+          [capacitor1, "New PS5 HDMI port and the components next to it under a microscope"],
+          [capacitor2, "New HDMI port soldered on a PS5 board"],
+          [capacitor3, "New HDMI port on a PS5 board, side with the small components"],
         ]}
       />
     </>
